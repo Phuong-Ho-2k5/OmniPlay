@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/omniplay_theme.dart';
+import '../../../core/widgets/omni_widgets.dart';
 import '../data/playlist_repository.dart';
 import '../models/cleanup_suggestion.dart';
 import 'cleanup_suggestions_view_model.dart';
@@ -51,26 +53,15 @@ class _CleanupSuggestionsScreenState extends State<CleanupSuggestionsScreen> {
       final targetDesc = playlistName != null
           ? 'playlist "$playlistName"'
           : 'playlist này';
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Gỡ bài khỏi playlist?'),
-          content: Text(
+      final confirmed = await showOmniConfirmDialog(
+        context,
+        title: 'Gỡ bài khỏi playlist?',
+        message:
             'Bạn có chắc muốn gỡ "${item.title}" khỏi $targetDesc? Nhạc gốc trong kho vẫn được giữ nguyên.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Hủy'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Gỡ khỏi playlist'),
-            ),
-          ],
-        ),
+        confirmLabel: 'Gỡ khỏi playlist',
+        destructive: true,
       );
-      if (confirmed != true || !mounted) return;
+      if (!confirmed || !mounted) return;
     }
 
     final ok = await _viewModel.applyAction(item, action);
@@ -252,9 +243,10 @@ class _CleanupItemCard extends StatelessWidget {
                       : () => onAction(CleanupAction.dismiss),
                   child: const Text('Bỏ qua'),
                 ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error,
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: OmniColors.dangerContainer,
+                    foregroundColor: OmniColors.danger,
                   ),
                   onPressed: busy ? null : () => onAction(CleanupAction.remove),
                   child: const Text('Gỡ'),

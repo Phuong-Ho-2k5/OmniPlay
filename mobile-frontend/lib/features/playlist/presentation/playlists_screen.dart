@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/omniplay_theme.dart';
+import '../../../core/widgets/omni_widgets.dart';
 import '../../catalog/presentation/catalog_message.dart';
 import '../models/playlist.dart';
 import 'playlists_view_model.dart';
@@ -65,26 +67,15 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
   }
 
   Future<void> _confirmDelete(PlaylistSummary playlist) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Xóa playlist?'),
-        content: Text(
+    final confirmed = await showOmniConfirmDialog(
+      context,
+      title: 'Xóa playlist?',
+      message:
           'Bạn có chắc muốn xóa playlist "${playlist.name}"? Các bài nhạc gốc trong kho vẫn được giữ nguyên.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Xóa'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Xóa playlist',
+      destructive: true,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await widget.viewModel.deletePlaylist(playlist.id);
     }
   }
@@ -120,34 +111,18 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (state.items.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      state.message != null
-                          ? Icons.cloud_off_outlined
-                          : Icons.queue_music,
-                      size: 48,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      state.message ?? 'Bạn chưa có playlist nào.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    if (state.message != null)
-                      FilledButton(
-                        onPressed: () =>
-                            unawaited(widget.viewModel.loadInitial()),
-                        child: const Text('Thử lại'),
-                      ),
-                  ],
-                ),
-              ),
-            );
+            return state.message != null
+                ? OmniErrorState(
+                    message: state.message!,
+                    onRetry: () => unawaited(widget.viewModel.loadInitial()),
+                  )
+                : OmniEmptyState(
+                    icon: Icons.queue_music_rounded,
+                    title: 'Chưa có playlist nào',
+                    subtitle: 'Tạo playlist cá nhân để gom những bài nhạc yêu thích và nghe theo thứ tự.',
+                    actionLabel: 'Tạo playlist đầu tiên',
+                    onAction: () => unawaited(_showCreateDialog()),
+                  );
           }
 
           return CustomScrollView(
@@ -179,38 +154,79 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
               if (state.cleanupSuggestionCount > 0)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Card(
-                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      color: OmniColors.primaryContainer,
                       child: ListTile(
-                        leading: const Icon(Icons.cleaning_services_outlined),
-                        title: const Text('Gợi ý dọn playlist'),
-                        subtitle: Text(
-                          'Có ${state.cleanupSuggestionCount} bài nhạc bị bỏ qua từ 6 lần trở lên.',
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: OmniColors.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.cleaning_services_outlined,
+                            color: OmniColors.onPrimary,
+                            size: 20,
+                          ),
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        title: const Text(
+                          'Playlist cần một chút làm mới?',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: OmniColors.onPrimaryContainer,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${state.cleanupSuggestionCount} bài nhạc bị bỏ qua nhiều lần — xem gợi ý dọn.',
+                          style: const TextStyle(
+                            color: OmniColors.onPrimaryContainer,
+                          ),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: OmniColors.onPrimaryContainer,
+                        ),
                         onTap: widget.onOpenCleanupSuggestions,
                       ),
                     ),
                   ),
                 ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
                 sliver: SliverList.builder(
                   itemCount: state.items.length,
                   itemBuilder: (context, index) {
                     final playlist = state.items[index];
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Card(
                         child: ListTile(
-                          leading: const Icon(Icons.queue_music),
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: OmniColors.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.queue_music_rounded,
+                              color: OmniColors.primary,
+                            ),
+                          ),
                           title: Text(
                             playlist.name,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          subtitle: Text('${playlist.itemCount} bài nhạc'),
+                          subtitle: Text(
+                            '${playlist.itemCount} bài nhạc',
+                            style: const TextStyle(
+                              color: OmniColors.textSecondary,
+                            ),
+                          ),
                           onTap: () => widget.onOpenPlaylist(playlist.id),
                           trailing: PopupMenuButton<_PlaylistMenuAction>(
                             onSelected: (action) {

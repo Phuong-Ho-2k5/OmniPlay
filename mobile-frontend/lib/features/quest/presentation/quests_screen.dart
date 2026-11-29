@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/omniplay_theme.dart';
+import '../../../core/widgets/omni_widgets.dart';
 import '../models/daily_quest.dart';
 import 'quests_view_model.dart';
 
@@ -56,32 +58,12 @@ class QuestsScreen extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
             if (questSet == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        state.message != null
-                            ? Icons.cloud_off_outlined
-                            : Icons.emoji_events_outlined,
-                        size: 48,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        state.message ?? 'Chưa tải được bộ Quest hôm nay.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton(
-                        onPressed: () => unawaited(viewModel.ensureToday()),
-                        child: const Text('Thử lại'),
-                      ),
-                    ],
-                  ),
-                ),
+              return OmniErrorState(
+                title: 'Chưa tải được bộ Quest',
+                message:
+                    state.message ??
+                    'Vui lòng kiểm tra kết nối mạng và thử lại.',
+                onRetry: () => unawaited(viewModel.ensureToday()),
               );
             }
 
@@ -112,9 +94,12 @@ class QuestsScreen extends StatelessWidget {
                   ),
                 ],
                 Card(
-                  color: theme.colorScheme.primaryContainer,
+                  color: OmniColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Row(
                       children: [
                         Expanded(
@@ -124,14 +109,17 @@ class QuestsScreen extends StatelessWidget {
                               Text(
                                 'Ngày ${questSet.questDate}',
                                 style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.onPrimaryContainer,
+                                  color: OmniColors.onPrimary.withValues(
+                                    alpha: 0.85,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Hoàn thành ${questSet.completedCount}/${questSet.quests.length} nhiệm vụ',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: theme.colorScheme.onPrimaryContainer,
+                                'Mỗi ngày, một chút vui.',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: OmniColors.onPrimary,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               if (state.latestTotalXp != null &&
@@ -140,25 +128,39 @@ class QuestsScreen extends StatelessWidget {
                                 Text(
                                   'Level ${state.latestLevel} • ${state.latestTotalXp} XP',
                                   style: theme.textTheme.labelLarge?.copyWith(
-                                    color: theme.colorScheme.onPrimaryContainer,
+                                    color: OmniColors.onPrimary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 6),
                               Text(
                                 'Hết hạn lúc 00:00 ngày kế tiếp (giờ Việt Nam).',
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onPrimaryContainer,
+                                  color: OmniColors.onPrimary.withValues(
+                                    alpha: 0.85,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Icon(
-                          Icons.emoji_events,
-                          size: 36,
-                          color: theme.colorScheme.onPrimaryContainer,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: OmniColors.onPrimary.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            '${questSet.completedCount}/${questSet.quests.length}',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: OmniColors.onPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -235,7 +237,13 @@ class _QuestCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(quest.title, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            LinearProgressIndicator(value: quest.progressRatio),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: quest.progressRatio,
+                minHeight: 7,
+              ),
+            ),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -289,18 +297,15 @@ class _QuestCard extends StatelessWidget {
               ),
             ] else if (quest.status == QuestStatus.claimed) ...[
               const SizedBox(height: 6),
-              Row(
+              const Row(
                 children: [
-                  Icon(
-                    Icons.check_circle,
-                    size: 18,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 6),
+                  Icon(Icons.check_circle, size: 18, color: OmniColors.success),
+                  SizedBox(width: 6),
                   Text(
                     'Đã nhận thưởng',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
+                    style: TextStyle(
+                      color: OmniColors.success,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

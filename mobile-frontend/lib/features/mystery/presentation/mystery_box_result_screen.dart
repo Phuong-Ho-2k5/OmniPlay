@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/omni_widgets.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/models/content_type.dart';
 import '../../catalog/presentation/catalog_thumbnail.dart';
@@ -34,61 +35,23 @@ class MysteryBoxResultScreen extends StatelessWidget {
             final result = state.resultType;
 
             if (state.errorMessage != null && media == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.cloud_off_outlined, size: 48),
-                      const SizedBox(height: 16),
-                      Text(state.errorMessage!, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: state.drawing
-                            ? null
-                            : () => unawaited(
-                                viewModel.draw(excludeCurrent: false),
-                              ),
-                        child: const Text('Thử lại'),
-                      ),
-                    ],
-                  ),
-                ),
+              return OmniErrorState(
+                message: state.errorMessage!,
+                onRetry: () {
+                  if (!state.drawing) {
+                    unawaited(viewModel.draw(excludeCurrent: false));
+                  }
+                },
               );
             }
 
             if (result == MysteryBoxResultType.empty || media == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.inventory_2_outlined,
-                        size: 56,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Chưa có nội dung phù hợp',
-                        style: theme.textTheme.titleLarge,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Không có Video, Nhạc hoặc Podcast khả dụng nào khớp với tất cả bộ lọc bạn đã chọn. Hãy nới bộ lọc để thử lại.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Chỉnh bộ lọc'),
-                      ),
-                    ],
-                  ),
-                ),
+              return OmniEmptyState(
+                icon: Icons.inventory_2_outlined,
+                title: 'Chưa có nội dung phù hợp',
+                subtitle: 'Không có Video, Nhạc hoặc Podcast khả dụng nào khớp với tất cả bộ lọc bạn đã chọn. Hãy nới bộ lọc để thử lại.',
+                actionLabel: 'Chỉnh bộ lọc',
+                onAction: () => Navigator.of(context).pop(),
               );
             }
 

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/omniplay_theme.dart';
+import '../../../core/widgets/omni_widgets.dart';
 import '../models/profile.dart';
 import 'profile_view_model.dart';
 
@@ -18,26 +20,14 @@ class ProfileScreen extends StatelessWidget {
   final VoidCallback onLogout;
 
   Future<void> _confirmLogout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Đăng xuất?'),
-        content: const Text(
-          'Tiến độ phát hiện tại sẽ được đồng bộ trước khi đăng xuất khỏi thiết bị này.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Đăng xuất'),
-          ),
-        ],
-      ),
+    final confirmed = await showOmniConfirmDialog(
+      context,
+      title: 'Đăng xuất?',
+      message: 'Tiến độ phát hiện tại sẽ được đồng bộ trước khi đăng xuất khỏi thiết bị này.',
+      confirmLabel: 'Đăng xuất',
+      destructive: true,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       onLogout();
     }
   }
@@ -162,9 +152,12 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Card(
-                  color: theme.colorScheme.primaryContainer,
+                  color: OmniColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -173,31 +166,49 @@ class ProfileScreen extends StatelessWidget {
                             Text(
                               'Level ${rewards.level}',
                               style: theme.textTheme.headlineSmall?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.bold,
+                                color: OmniColors.onPrimary,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                             const Spacer(),
-                            Text(
-                              '${rewards.totalXp} XP',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: OmniColors.onPrimary.withValues(
+                                  alpha: 0.16,
+                                ),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '${rewards.totalXp} XP',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: OmniColors.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        LinearProgressIndicator(
-                          value: rewards.levelProgress,
-                          backgroundColor: theme.colorScheme.onPrimaryContainer
-                              .withValues(alpha: 0.2),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: rewards.levelProgress,
+                            minHeight: 8,
+                            color: OmniColors.onPrimary,
+                            backgroundColor: OmniColors.onPrimary.withValues(
+                              alpha: 0.25,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${rewards.xpInCurrentLevel}/100 XP • Còn ${rewards.xpToNextLevel} XP để đạt Level ${rewards.level + 1}',
+                          'Còn ${rewards.xpToNextLevel} XP để đạt Level ${rewards.level + 1}',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onPrimaryContainer,
+                            color: OmniColors.onPrimary.withValues(alpha: 0.9),
                           ),
                         ),
                       ],
@@ -205,17 +216,29 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Huy hiệu của bạn', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 8),
-                for (final badge in badges) ...[
-                  _BadgeCard(
-                    badge: badge,
-                    awardedDateLabel: badge.awardedAt == null
-                        ? null
-                        : _formatVnDate(badge.awardedAt!),
+                Text(
+                  'Huy hiệu của bạn',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 8),
-                ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < badges.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: _BadgeTile(
+                          badge: badges[i],
+                          awardedDateLabel: badges[i].awardedAt == null
+                              ? null
+                              : _formatVnDate(badges[i].awardedAt!),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Card(
                   child: ListTile(
@@ -248,8 +271,8 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-class _BadgeCard extends StatelessWidget {
-  const _BadgeCard({required this.badge, required this.awardedDateLabel});
+class _BadgeTile extends StatelessWidget {
+  const _BadgeTile({required this.badge, required this.awardedDateLabel});
 
   final ProfileBadge badge;
   final String? awardedDateLabel;
@@ -259,24 +282,66 @@ class _BadgeCard extends StatelessWidget {
     final theme = Theme.of(context);
     final unlocked = badge.unlocked;
     return Card(
-      color: unlocked ? null : theme.colorScheme.surfaceContainerLow,
-      child: ListTile(
-        leading: Icon(
-          unlocked ? Icons.workspace_premium : Icons.lock_outline,
-          color: unlocked
-              ? theme.colorScheme.primary
-              : theme.colorScheme.onSurfaceVariant,
-          size: 32,
+      color: unlocked ? OmniColors.primaryContainer : OmniColors.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: unlocked
+                    ? OmniColors.primary
+                    : OmniColors.surfaceVariant,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                unlocked
+                    ? Icons.workspace_premium_rounded
+                    : Icons.lock_outline_rounded,
+                color: unlocked
+                    ? OmniColors.onPrimary
+                    : OmniColors.textSecondary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              badge.name,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: unlocked
+                    ? OmniColors.onPrimaryContainer
+                    : OmniColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${badge.xpThreshold} XP',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: unlocked ? OmniColors.primary : OmniColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              unlocked ? (awardedDateLabel ?? 'Đã mở') : 'Chưa mở',
+              style: const TextStyle(
+                fontSize: 11,
+                color: OmniColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
-        title: Text(badge.name),
-        subtitle: Text(
-          unlocked
-              ? '${badge.xpThreshold} XP • Đã mở khóa ($awardedDateLabel)'
-              : '${badge.xpThreshold} XP • ${badge.description}',
-        ),
-        trailing: unlocked
-            ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
-            : null,
       ),
     );
   }
