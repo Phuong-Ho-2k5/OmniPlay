@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/omniplay_theme.dart';
+import '../../../core/widgets/omni_widgets.dart';
 import 'auth_form_state.dart';
 
 class AuthPage extends StatelessWidget {
@@ -13,14 +15,10 @@ class AuthPage extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('OmniPlay'),
-      automaticallyImplyLeading: false,
-    ),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: AutofillGroup(
@@ -28,19 +26,27 @@ class AuthPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.play_circle_outline,
-                    size: 56,
-                    color: Theme.of(context).colorScheme.primary,
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: OmniBrandHeader(),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 28),
                   Text(
                     title,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      color: OmniColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Text(subtitle, textAlign: TextAlign.center),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: OmniColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
                   const SizedBox(height: 28),
                   ...children,
                 ],
@@ -51,6 +57,64 @@ class AuthPage extends StatelessWidget {
       ),
     ),
   );
+}
+
+class AuthBanner extends StatelessWidget {
+  const AuthBanner({
+    super.key,
+    required this.message,
+    this.isError = false,
+    this.isSuccess = false,
+  });
+
+  final String message;
+  final bool isError;
+  final bool isSuccess;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = isError
+        ? OmniColors.dangerContainer
+        : isSuccess
+        ? OmniColors.successContainer
+        : OmniColors.primaryContainer;
+    final fg = isError
+        ? OmniColors.onDangerContainer
+        : isSuccess
+        ? OmniColors.success
+        : OmniColors.onPrimaryContainer;
+    final icon = isError
+        ? Icons.info_outline
+        : isSuccess
+        ? Icons.check_circle_outline
+        : Icons.notifications_none;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Semantics(
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: fg),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(color: fg, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class AuthFeedback extends StatelessWidget {
@@ -65,20 +129,9 @@ class AuthFeedback extends StatelessWidget {
           child: CircularProgressIndicator(),
         ),
       if (state.message != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              state.message!,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: state.status == AuthFormStatus.error
-                    ? Theme.of(context).colorScheme.error
-                    : null,
-              ),
-            ),
-          ),
+        AuthBanner(
+          message: state.message!,
+          isError: state.status == AuthFormStatus.error,
         ),
     ],
   );
@@ -125,7 +178,6 @@ class _PasswordInputState extends State<PasswordInput> {
       labelText: widget.label,
       errorText: widget.error,
       errorMaxLines: 3,
-      border: const OutlineInputBorder(),
       suffixIcon: IconButton(
         tooltip: _hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
         onPressed: widget.enabled

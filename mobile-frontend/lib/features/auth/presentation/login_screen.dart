@@ -71,25 +71,13 @@ class _LoginScreenState extends State<LoginScreen> {
       final state = _model.state;
       final busy = state.status == AuthFormStatus.submitting;
       return AuthPage(
-        title: 'Đăng nhập',
-        subtitle: 'Chào mừng bạn trở lại với OmniPlay.',
+        title: 'Giải trí theo\ncách của bạn.',
+        subtitle: 'Video, nhạc, podcast và bài viết — tất cả trong một không gian riêng của bạn.',
         children: [
           if (widget.notice != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(widget.notice!, textAlign: TextAlign.center),
-              ),
-            ),
+            AuthBanner(message: widget.notice!, isError: true),
           if (_successMessage != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(_successMessage!, textAlign: TextAlign.center),
-              ),
-            ),
+            AuthBanner(message: _successMessage!, isSuccess: true),
           TextField(
             key: const Key('login.email'),
             controller: _email,
@@ -102,7 +90,6 @@ class _LoginScreenState extends State<LoginScreen> {
               labelText: 'Email',
               errorText: state.fieldErrors['email'],
               errorMaxLines: 3,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),

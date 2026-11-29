@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/omniplay_theme.dart';
+import '../../../core/widgets/omni_widgets.dart';
 import '../../mystery/data/mystery_box_repository.dart';
 import '../../mystery/presentation/mystery_box_filter_screen.dart';
 import '../../playback/models/playback_report.dart';
@@ -24,7 +26,9 @@ import '../../saved/data/saved_repository.dart';
 import '../../saved/presentation/saved_screen.dart';
 import '../../saved/presentation/saved_view_model.dart';
 import '../data/catalog_repository.dart';
+import '../models/content_summary.dart';
 import '../models/content_type.dart';
+import 'catalog_message.dart';
 import 'catalog_view_model.dart';
 import 'content_card.dart';
 import 'content_detail_screen.dart';
@@ -230,6 +234,7 @@ class _CatalogSessionState extends State<CatalogSession> {
                       viewModel: _savedViewModel,
                       catalogRepository: widget.repository,
                       onOpenItem: _openDetail,
+                      onExplore: () => _tabIndex.value = 0,
                       onLogout: widget.onLogout,
                     ),
                     PlaylistsScreen(
@@ -346,6 +351,9 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   late final CatalogViewModel _viewModel;
   final TextEditingController _search = TextEditingController();
+  final Set<String> _savingKeys = {};
+  final Map<String, bool> _savedOverrides = {};
+
   @override
   void initState() {
     super.initState();
@@ -363,6 +371,33 @@ class _CatalogScreenState extends State<CatalogScreen> {
   void _clear() {
     _search.clear();
     unawaited(_viewModel.clearFilters());
+  }
+
+  String _itemKey(ContentSummary item) => '${item.type.apiValue}:${item.id}';
+
+  Future<void> _toggleCardSaved(ContentSummary item) async {
+    final key = _itemKey(item);
+    if (_savingKeys.contains(key)) return;
+    final currentSaved = _savedOverrides[key] ?? item.saved;
+    setState(() => _savingKeys.add(key));
+    try {
+      final result = await widget.savedRepository.setSaved(
+        id: item.id,
+        type: item.type,
+        saved: !currentSaved,
+      );
+      if (!mounted) return;
+      setState(() => _savedOverrides[key] = result.saved);
+      widget.onSavedChanged();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(catalogErrorMessage(error))));
+    } finally {
+      if (mounted) {
+        setState(() => _savingKeys.remove(key));
+      }
+    }
   }
 
   @override
@@ -397,17 +432,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         onChanged: _viewModel.setKeyword,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
+                          hintText: 'Bạn muốn xem, nghe gì?',
                           labelText: 'Tìm theo tiêu đề',
                           prefixIcon: const Icon(Icons.search),
-                          suffixIcon: IconButton(
-                            tooltip: 'Xóa từ khóa',
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              _search.clear();
-                              _viewModel.setKeyword('');
-                            },
-                          ),
-                          border: const OutlineInputBorder(),
+                          suffixIcon: _search.text.isNotEmpty
+                              ? IconButton(
+                                  tooltip: 'Xóa từ khóa',
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () {
+                                    _search.clear();
+                                    _viewModel.setKeyword('');
+                                  },
+                                )
+                              : null,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -439,7 +476,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Thể loại',
-                          border: OutlineInputBorder(),
                         ),
                         items: [
                           const DropdownMenuItem(
@@ -482,13 +518,30 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             'Post không có thể loại. Bỏ bộ lọc thể loại để xem bài viết.',
                           ),
                         ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _clear,
-                          child: const Text('Xóa bộ lọc'),
+                      const SizedBox(height: 8),
+                      if (state.query.keyword.isNotEmpty ||
+                          state.query.type != null ||
+                          state.query.genreId != null)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                state.query.keyword.isNotEmpty
+                                    ? '${state.totalElements} kết quả cho "${state.query.keyword}"'
+                                    : '${state.totalElements} nội dung phù hợp',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: OmniColors.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _clear,
+                              child: const Text('Xóa bộ lọc'),
+                            ),
+                          ],
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -501,36 +554,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
               else if (state.items.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          state.message == null
-                              ? Icons.search_off
-                              : Icons.cloud_off_outlined,
-                          size: 48,
+                  child: state.message != null
+                      ? OmniErrorState(
+                          message: state.message!,
+                          onRetry: _viewModel.retry,
+                        )
+                      : OmniEmptyState(
+                          icon: Icons.search_off_rounded,
+                          title: 'Không có nội dung phù hợp',
+                          subtitle: 'Hãy thử đổi từ khóa tìm kiếm hoặc bỏ bớt bộ lọc hiện tại.',
+                          actionLabel: 'Xóa bộ lọc',
+                          onAction: _clear,
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          state.message ?? 'Không có nội dung phù hợp. Hãy đổi từ khóa hoặc bộ lọc.',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 12),
-                        if (state.message != null)
-                          FilledButton(
-                            onPressed: _viewModel.retry,
-                            child: const Text('Thử lại'),
-                          )
-                        else
-                          TextButton(
-                            onPressed: _clear,
-                            child: const Text('Xóa bộ lọc'),
-                          ),
-                      ],
-                    ),
-                  ),
                 )
               else ...[
                 if (state.loading)
@@ -546,23 +581,31 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     ),
                   ),
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverList.builder(
                     itemCount: state.items.length,
                     itemBuilder: (context, index) {
                       final item = state.items[index];
+                      final key = _itemKey(item);
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.only(bottom: 12),
                         child: ContentCard(
-                          key: ValueKey('${item.type.apiValue}:${item.id}'),
+                          key: ValueKey(key),
                           item: item,
                           repository: widget.repository,
+                          savedOverride: _savedOverrides[key],
+                          saving: _savingKeys.contains(key),
+                          onToggleSaved: () =>
+                              unawaited(_toggleCardSaved(item)),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => ContentDetailScreen(
                                 repository: widget.repository,
                                 savedRepository: widget.savedRepository,
                                 onSavedChanged: () {
+                                  if (mounted) {
+                                    setState(() => _savedOverrides.remove(key));
+                                  }
                                   widget.onSavedChanged();
                                   unawaited(_viewModel.retry());
                                 },

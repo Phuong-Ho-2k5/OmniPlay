@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/omniplay_theme.dart';
 import '../../playback/models/listening_session.dart';
 import '../../playback/presentation/coordinated_audio_player_widget.dart';
 import '../../playback/presentation/media_player_view_model.dart';
@@ -254,7 +255,12 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                       ],
                       Text(
                         item.title,
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              height: 1.25,
+                            ),
                       ),
                       const SizedBox(height: 12),
                       if (state.saveError != null) ...[
@@ -273,28 +279,63 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          Chip(label: Text(item.type.label)),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: OmniColors.primaryContainer,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              item.type == ContentType.post
+                                  ? 'Post • Bài viết ngắn'
+                                  : item.type.label,
+                              style: const TextStyle(
+                                color: OmniColors.primary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                           if (item.durationLabel != null)
-                            Chip(label: Text(item.durationLabel!)),
+                            Chip(
+                              label: Text(item.durationLabel!),
+                              visualDensity: VisualDensity.compact,
+                            ),
                           if (item.saved)
                             const Chip(
-                              avatar: Icon(Icons.bookmark, size: 18),
+                              avatar: Icon(
+                                Icons.bookmark,
+                                size: 16,
+                                color: OmniColors.primary,
+                              ),
                               label: Text('Đã lưu'),
+                              visualDensity: VisualDensity.compact,
                             ),
-                          for (final name in names) Chip(label: Text(name)),
+                          for (final name in names)
+                            Chip(
+                              label: Text(name),
+                              visualDensity: VisualDensity.compact,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 20),
                       if (item.type == ContentType.post)
                         Card(
                           child: Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(20),
                             child: SelectableText(
                               detail.content ??
                                   item.description ??
                                   'Chưa có nội dung bài viết.',
                               style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(height: 1.6),
+                                  ?.copyWith(
+                                    fontSize: 15.5,
+                                    height: 1.7,
+                                    color: OmniColors.textPrimary,
+                                  ),
                             ),
                           ),
                         )
@@ -303,7 +344,11 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                           detail.content ??
                               item.description ??
                               'Chưa có mô tả.',
-                          style: Theme.of(context).textTheme.bodyLarge,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                height: 1.55,
+                                color: OmniColors.textSecondary,
+                              ),
                         ),
                     ],
                   ),

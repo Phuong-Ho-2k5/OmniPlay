@@ -54,8 +54,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return PopScope(
         canPop: !busy,
         child: AuthPage(
-          title: 'Đăng ký',
-          subtitle: 'Tạo tài khoản để bắt đầu khám phá.',
+          title: 'Tạo tài khoản',
+          subtitle: 'Mở tài khoản OmniPlay để bắt đầu khám phá.',
           children: [
             TextField(
               key: const Key('register.displayName'),
@@ -67,7 +67,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 labelText: 'Tên hiển thị',
                 errorText: state.fieldErrors['displayName'],
                 errorMaxLines: 3,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -83,7 +82,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 labelText: 'Email',
                 errorText: state.fieldErrors['email'],
                 errorMaxLines: 3,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
