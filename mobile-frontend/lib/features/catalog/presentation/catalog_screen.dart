@@ -367,17 +367,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Khám phá'),
-      actions: [
-        IconButton(
-          key: const Key('auth.logout'),
-          tooltip: 'Đăng xuất',
-          icon: const Icon(Icons.logout),
-          onPressed: widget.onLogout,
-        ),
-      ],
-    ),
+    appBar: AppBar(title: const Text('Khám phá')),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: _viewModel,

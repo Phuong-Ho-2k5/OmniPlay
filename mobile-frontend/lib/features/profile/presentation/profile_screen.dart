@@ -233,6 +233,7 @@ class ProfileScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 48,
                   child: OutlinedButton.icon(
+                    key: const Key('auth.logout'),
                     onPressed: () => unawaited(_confirmLogout(context)),
                     icon: const Icon(Icons.logout),
                     label: const Text('Đăng xuất'),

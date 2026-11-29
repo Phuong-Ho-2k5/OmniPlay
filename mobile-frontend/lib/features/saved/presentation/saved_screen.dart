@@ -42,11 +42,6 @@ class _SavedScreenState extends State<SavedScreen> {
           icon: const Icon(Icons.refresh),
           onPressed: () => unawaited(widget.viewModel.refresh()),
         ),
-        IconButton(
-          tooltip: 'Đăng xuất',
-          icon: const Icon(Icons.logout),
-          onPressed: widget.onLogout,
-        ),
       ],
     ),
     body: SafeArea(

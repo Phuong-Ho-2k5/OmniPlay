@@ -44,11 +44,6 @@ class QuestsScreen extends StatelessWidget {
             icon: const Icon(Icons.refresh),
             onPressed: () => unawaited(viewModel.ensureToday()),
           ),
-          IconButton(
-            tooltip: 'Đăng xuất',
-            icon: const Icon(Icons.logout),
-            onPressed: onLogout,
-          ),
         ],
       ),
       body: SafeArea(

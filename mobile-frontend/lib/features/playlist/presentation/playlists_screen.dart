@@ -104,11 +104,6 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
           icon: const Icon(Icons.refresh),
           onPressed: () => unawaited(widget.viewModel.refresh()),
         ),
-        IconButton(
-          tooltip: 'Đăng xuất',
-          icon: const Icon(Icons.logout),
-          onPressed: widget.onLogout,
-        ),
       ],
     ),
     floatingActionButton: FloatingActionButton.extended(

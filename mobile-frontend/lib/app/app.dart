@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/omniplay_theme.dart';
 import '../features/auth/presentation/auth_gate.dart';
 import 'app_dependencies.dart';
 
@@ -22,9 +23,7 @@ class _OmniPlayAppState extends State<OmniPlayApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'OmniPlay',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3564E0)),
-    ),
+    theme: OmniPlayTheme.light(),
     home: AuthGate(dependencies: widget.dependencies),
   );
 }
