@@ -2,7 +2,7 @@
 
 Backend Java 21 / Spring Boot 4.1.1, sử dụng Spring MVC, Spring Security, Spring Data JPA, PostgreSQL và Flyway.
 
-Backend hỗ trợ đăng ký, đăng nhập, refresh rotation, đăng xuất, xác thực JWT, danh mục/tìm kiếm nội dung, phát & stream media có HTTP Range, theo dõi tiến độ/segment 90%, hai phiên nghe Nhạc/Podcast độc lập, Đã lưu, playlist cá nhân, ghi nhận Skip hợp lệ, dọn playlist, Daily Quest (cấp bộ, cập nhật tiến độ, nhận XP/Level/Badge) và Mystery Box. GET health cùng bốn POST auth truy cập công khai; các API nghiệp vụ còn lại yêu cầu Bearer token.
+Backend hỗ trợ đăng ký, đăng nhập, refresh rotation, đăng xuất, xác thực JWT, danh mục/tìm kiếm nội dung, phát & stream media có HTTP Range, theo dõi tiến độ/segment 90%, hai phiên nghe Nhạc/Podcast độc lập, Đã lưu, playlist cá nhân, ghi nhận Skip hợp lệ, dọn playlist, Daily Quest (cấp bộ, cập nhật tiến độ, nhận XP/Level/Badge), Mystery Box và Hồ sơ/Phần thưởng. GET health cùng bốn POST auth truy cập công khai; các API nghiệp vụ còn lại yêu cầu Bearer token.
 
 ## Yêu cầu
 
@@ -155,6 +155,7 @@ validation JSON và bảo mật cho các POST công khai.
 | GET | `/me/quests/{questId}/media` | Danh sách media phù hợp của từng Quest (phân trang) |
 | POST | `/me/quests/{questId}/claim` | Nhận thưởng XP, cập nhật Level và mở khóa Badge idempotent |
 | POST | `/mystery-box/draw` | Chọn ngẫu nhiên media theo bộ lọc AND (`FOUND`/`NO_ALTERNATIVE`/`EMPTY`) |
+| GET | `/me/profile`, `/me/rewards` | Thông tin tài khoản, tổng XP, Level, tiến độ lên Level và huy hiệu |
 
 Danh sách phân trang trả `{items,page,size,totalElements}`, `page` từ 0, `size` mặc định 20 và tối đa 50. Nội dung hiển thị phải đang khả dụng (riêng `/me/saved` giữ lại mục ngừng phục vụ với `available: false` để người dùng bỏ lưu). Ảnh bìa và file media nằm dưới `MEDIA_ROOT` (mặc định `./media`), trả `Cache-Control: private, no-store`, chặn path traversal/symlink ra ngoài thư mục gốc và không công khai đường dẫn vật lý.
 
@@ -213,6 +214,7 @@ src/main/java/com/omniplay/saved/      Danh sách Đã lưu và lưu/bỏ lưu n
 src/main/java/com/omniplay/playlist/   Playlist cá nhân, bài nhạc trong playlist và gợi ý dọn playlist
 src/main/java/com/omniplay/quest/      Cấp bộ Daily Quest, đánh giá tiến độ và nhận thưởng XP/Level/Badge
 src/main/java/com/omniplay/mystery/    Mystery Box chọn ngẫu nhiên media theo bộ lọc
+src/main/java/com/omniplay/profile/    Hồ sơ người dùng, phần thưởng Level và huy hiệu
 src/main/java/com/omniplay/dto/        Request/response
 src/main/java/com/omniplay/config/     Bean và cấu hình bảo mật/JSON
 src/main/java/com/omniplay/common/     Lỗi API dùng chung

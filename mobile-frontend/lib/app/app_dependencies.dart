@@ -24,6 +24,8 @@ import '../features/playback/presentation/playback_lifecycle_coordinator.dart';
 import '../features/playback/presentation/player_coordinator.dart';
 import '../features/playlist/data/playlist_repository.dart';
 import '../features/playlist/presentation/playlists_view_model.dart';
+import '../features/profile/data/profile_repository.dart';
+import '../features/profile/presentation/profile_view_model.dart';
 import '../features/quest/data/quest_repository.dart';
 import '../features/quest/presentation/quests_view_model.dart';
 import '../features/saved/data/saved_repository.dart';
@@ -67,6 +69,7 @@ class AppDependencies {
     playlistRepository = RemotePlaylistRepository(apiClient);
     questRepository = RemoteQuestRepository(apiClient);
     mysteryBoxRepository = RemoteMysteryBoxRepository(apiClient);
+    profileRepository = RemoteProfileRepository(apiClient);
     connectionViewModel = ConnectionViewModel(
       RemoteHealthRepository(apiClient),
     );
@@ -83,6 +86,7 @@ class AppDependencies {
   late final PlaylistRepository playlistRepository;
   late final QuestRepository questRepository;
   late final MysteryBoxRepository mysteryBoxRepository;
+  late final ProfileRepository profileRepository;
   late final PlaybackLifecycleCoordinator playbackLifecycleCoordinator;
   late final ConnectionViewModel connectionViewModel;
 
@@ -96,6 +100,8 @@ class AppDependencies {
   PlaylistsViewModel createPlaylistsViewModel() =>
       PlaylistsViewModel(playlistRepository);
   QuestsViewModel createQuestsViewModel() => QuestsViewModel(questRepository);
+  ProfileViewModel createProfileViewModel() =>
+      ProfileViewModel(profileRepository);
   PlayerCoordinator createPlayerCoordinator({
     String? Function(DateTime nowUtc)? activeQuestSetId,
     void Function(List<QuestProgressUpdate> updates)? onQuestUpdates,

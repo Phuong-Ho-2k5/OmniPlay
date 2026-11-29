@@ -70,6 +70,7 @@ class AuthGate extends StatelessWidget {
               createSavedViewModel: dependencies.createSavedViewModel,
               createPlaylistsViewModel: dependencies.createPlaylistsViewModel,
               createQuestsViewModel: dependencies.createQuestsViewModel,
+              createProfileViewModel: dependencies.createProfileViewModel,
               createPlayerViewModel: dependencies.createMediaPlayerViewModel,
               createPlayerCoordinator: dependencies.createPlayerCoordinator,
               onLogout: () => unawaited(sessions.logout()),

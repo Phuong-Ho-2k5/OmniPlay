@@ -1,6 +1,6 @@
 # OmniPlay Android
 
-Ứng dụng Flutter theo MVVM với đăng ký, đăng nhập, Khám phá, tìm kiếm, phát Video/Nhạc/Podcast, đọc Post, Đã lưu, Playlist, Dọn playlist, Daily Quest và Mystery Box. Luồng dữ liệu: View → ViewModel → Repository → ApiClient. ViewModel dùng ChangeNotifier, dependency được truyền qua constructor.
+Ứng dụng Flutter theo MVVM với đăng ký, đăng nhập, Khám phá, tìm kiếm, phát Video/Nhạc/Podcast, đọc Post, Đã lưu, Playlist, Dọn playlist, Daily Quest, Mystery Box và Hồ sơ/Phần thưởng. Luồng dữ liệu: View → ViewModel → Repository → ApiClient. ViewModel dùng ChangeNotifier, dependency được truyền qua constructor.
 
 ## Môi trường
 
@@ -92,6 +92,7 @@ Trước khi đăng xuất, `AuthSessionController` chạy hook `PlaybackLifecyc
 - **Playlist, Skip & Dọn playlist:** tạo (idempotent theo `requestId`), đổi tên, xóa có xác nhận, thêm/gỡ bài nhạc, phát hàng đợi Previous/Next (chỉ gửi Skip hợp lệ khi người dùng chủ động nhấn Next trước khi bài kết thúc) và màn Dọn playlist (`Giữ bài` / `Bỏ qua` / `Gỡ` có xác nhận).
 - **Daily Quest:** tab Quest hiển thị bộ 4 nhiệm vụ theo ngày Việt Nam, màn danh sách media phù hợp của từng Quest, tự đồng bộ tiến độ từ báo cáo phát và nút nhận thưởng XP/Level/Badge kèm xử lý đang nhận, đã nhận, thử nhận lại và hết hạn ngày mới.
 - **Mystery Box:** màn bộ lọc (loại media, thể loại, thời lượng tối đa `> 0`) và màn kết quả hỗ trợ Phát ngay, Lưu/Bỏ lưu, Mở hộp khác (`excludeMediaId`), Chỉnh bộ lọc cùng trạng thái riêng cho `NO_ALTERNATIVE`, `EMPTY` và lỗi mạng.
+- **Hồ sơ & phần thưởng:** tab Hồ sơ hiển thị thông tin tài khoản, tổng XP, Level, tiến độ lên Level, danh sách ba huy hiệu từ máy chủ, lối vào nhanh Quest và nút Đăng xuất có hộp thoại xác nhận.
 
 Mỗi phiên đăng nhập sở hữu một `CatalogSession` với `Navigator`, `PlayerCoordinator` và các `ViewModel` riêng; đăng xuất hoặc đổi tài khoản giải phóng toàn bộ stack và trạng thái cũ.
 
@@ -128,6 +129,7 @@ lib/features/saved/             Repository, ViewModel và màn Đã lưu
 lib/features/playlist/          Playlist cá nhân, chi tiết playlist và màn Dọn playlist
 lib/features/quest/             Daily Quest hôm nay, danh sách media của Quest và nhận thưởng XP/Badge
 lib/features/mystery/           Bộ lọc và kết quả Mystery Box
+lib/features/profile/           Hồ sơ tài khoản, phần thưởng Level/Badge và xác nhận đăng xuất
 ```
 
 AppDependencies sở hữu HTTP client, raw transport, AuthRepository, session

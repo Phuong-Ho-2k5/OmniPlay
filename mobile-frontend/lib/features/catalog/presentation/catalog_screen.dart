@@ -13,6 +13,8 @@ import '../../playlist/presentation/cleanup_suggestions_screen.dart';
 import '../../playlist/presentation/playlist_detail_screen.dart';
 import '../../playlist/presentation/playlists_screen.dart';
 import '../../playlist/presentation/playlists_view_model.dart';
+import '../../profile/presentation/profile_screen.dart';
+import '../../profile/presentation/profile_view_model.dart';
 import '../../quest/data/quest_repository.dart';
 import '../../quest/models/daily_quest.dart';
 import '../../quest/presentation/quest_media_screen.dart';
@@ -53,6 +55,7 @@ class CatalogSession extends StatefulWidget {
     required this.createSavedViewModel,
     required this.createPlaylistsViewModel,
     required this.createQuestsViewModel,
+    required this.createProfileViewModel,
     required this.createPlayerViewModel,
     required this.createPlayerCoordinator,
     required this.onLogout,
@@ -66,6 +69,7 @@ class CatalogSession extends StatefulWidget {
   final SavedViewModel Function() createSavedViewModel;
   final PlaylistsViewModel Function() createPlaylistsViewModel;
   final QuestsViewModel Function() createQuestsViewModel;
+  final ProfileViewModel Function() createProfileViewModel;
   final PlayerViewModelFactory createPlayerViewModel;
   final PlayerCoordinatorFactory createPlayerCoordinator;
   final VoidCallback onLogout;
@@ -79,6 +83,7 @@ class _CatalogSessionState extends State<CatalogSession> {
   late final SavedViewModel _savedViewModel;
   late final PlaylistsViewModel _playlistsViewModel;
   late final QuestsViewModel _questsViewModel;
+  late final ProfileViewModel _profileViewModel;
   final ValueNotifier<int> _tabIndex = ValueNotifier<int>(0);
 
   @override
@@ -87,6 +92,7 @@ class _CatalogSessionState extends State<CatalogSession> {
     _savedViewModel = widget.createSavedViewModel();
     _playlistsViewModel = widget.createPlaylistsViewModel();
     _questsViewModel = widget.createQuestsViewModel();
+    _profileViewModel = widget.createProfileViewModel();
     _coordinator = widget.createPlayerCoordinator(
       activeQuestSetId: _questsViewModel.activeQuestSetIdFor,
       onQuestUpdates: _questsViewModel.applyProgressUpdates,
@@ -111,6 +117,7 @@ class _CatalogSessionState extends State<CatalogSession> {
   @override
   void dispose() {
     _tabIndex.dispose();
+    _profileViewModel.dispose();
     _questsViewModel.dispose();
     _playlistsViewModel.dispose();
     _savedViewModel.dispose();
@@ -236,6 +243,14 @@ class _CatalogSessionState extends State<CatalogSession> {
                       onOpenQuestMedia: _openQuestMedia,
                       onLogout: widget.onLogout,
                     ),
+                    ProfileScreen(
+                      viewModel: _profileViewModel,
+                      onOpenQuests: () {
+                        _tabIndex.value = 3;
+                        unawaited(_questsViewModel.ensureToday());
+                      },
+                      onLogout: widget.onLogout,
+                    ),
                   ],
                 ),
               ),
@@ -262,6 +277,8 @@ class _CatalogSessionState extends State<CatalogSession> {
                 unawaited(_playlistsViewModel.refresh());
               } else if (next == 3) {
                 unawaited(_questsViewModel.ensureToday());
+              } else if (next == 4) {
+                unawaited(_profileViewModel.load());
               }
             },
             destinations: const [
@@ -284,6 +301,11 @@ class _CatalogSessionState extends State<CatalogSession> {
                 icon: Icon(Icons.emoji_events_outlined),
                 selectedIcon: Icon(Icons.emoji_events),
                 label: 'Quest',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Hồ sơ',
               ),
             ],
           ),
