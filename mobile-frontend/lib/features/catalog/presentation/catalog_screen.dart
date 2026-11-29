@@ -9,6 +9,7 @@ import '../../mystery/presentation/mystery_box_filter_screen.dart';
 import '../../playback/models/playback_report.dart';
 import '../../playback/presentation/media_player_view_model.dart';
 import '../../playback/presentation/mini_player_bar.dart';
+import '../../playback/presentation/now_playing_screen.dart';
 import '../../playback/presentation/player_coordinator.dart';
 import '../../playlist/data/playlist_repository.dart';
 import '../../playlist/presentation/cleanup_suggestions_screen.dart';
@@ -202,6 +203,19 @@ class _CatalogSessionState extends State<CatalogSession> {
     );
   }
 
+  void _openNowPlaying() {
+    _navigator.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => NowPlayingScreen(
+          coordinator: _coordinator,
+          catalogRepository: widget.repository,
+          savedRepository: widget.savedRepository,
+          onSavedChanged: () => unawaited(_savedViewModel.refresh()),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => NavigatorPopHandler<void>(
     onPopWithResult: (_) => _navigator.currentState!.pop(),
@@ -262,11 +276,7 @@ class _CatalogSessionState extends State<CatalogSession> {
             ),
           ),
         ),
-        MiniPlayerBar(
-          coordinator: _coordinator,
-          onOpenDetail: (mediaId, sessionType) =>
-              _openDetail(mediaId, sessionType.contentType),
-        ),
+        MiniPlayerBar(coordinator: _coordinator, onOpenPlayer: _openNowPlaying),
         ValueListenableBuilder<int>(
           valueListenable: _tabIndex,
           builder: (context, index, _) => NavigationBar(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../catalog/models/content_type.dart';
+import 'fullscreen_video_screen.dart';
 import 'media_player_view_model.dart';
 
 class MediaPlayerWidget extends StatefulWidget {
@@ -88,6 +89,25 @@ class _MediaPlayerWidgetState extends State<MediaPlayerWidget>
                       children: [
                         VideoPlayer(_viewModel.videoController!),
                         if (state.buffering) const CircularProgressIndicator(),
+                        Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.black54,
+                              foregroundColor: Colors.white,
+                            ),
+                            tooltip: 'Toàn màn hình',
+                            icon: const Icon(Icons.fullscreen_rounded),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => FullscreenVideoScreen(
+                                  viewModel: _viewModel,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

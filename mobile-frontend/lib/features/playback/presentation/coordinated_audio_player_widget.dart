@@ -12,12 +12,14 @@ class CoordinatedAudioPlayerWidget extends StatefulWidget {
     required this.mediaId,
     required this.sessionType,
     required this.title,
+    this.thumbnailUrl,
   });
 
   final PlayerCoordinator coordinator;
   final String mediaId;
   final ListeningSessionType sessionType;
   final String title;
+  final String? thumbnailUrl;
 
   @override
   State<CoordinatedAudioPlayerWidget> createState() =>
@@ -36,6 +38,7 @@ class _CoordinatedAudioPlayerWidgetState
         mediaId: widget.mediaId,
         type: widget.sessionType,
         title: widget.title,
+        thumbnailUrl: widget.thumbnailUrl,
       ),
     );
   }

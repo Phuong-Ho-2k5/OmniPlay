@@ -32,6 +32,7 @@ class AudioSessionSnapshot {
     required this.type,
     this.mediaId,
     this.title,
+    this.thumbnailUrl,
     this.positionSeconds = 0,
     this.queue = const [],
   });
@@ -39,6 +40,7 @@ class AudioSessionSnapshot {
   final ListeningSessionType type;
   final String? mediaId;
   final String? title;
+  final String? thumbnailUrl;
   final double positionSeconds;
   final List<String> queue;
 
@@ -48,12 +50,14 @@ class AudioSessionSnapshot {
     String? mediaId,
     bool clearMedia = false,
     String? title,
+    String? thumbnailUrl,
     double? positionSeconds,
     List<String>? queue,
   }) => AudioSessionSnapshot(
     type: type,
     mediaId: clearMedia ? null : (mediaId ?? this.mediaId),
     title: clearMedia ? null : (title ?? this.title),
+    thumbnailUrl: clearMedia ? null : (thumbnailUrl ?? this.thumbnailUrl),
     positionSeconds: clearMedia ? 0 : (positionSeconds ?? this.positionSeconds),
     queue: clearMedia ? const [] : (queue ?? this.queue),
   );
@@ -123,9 +127,11 @@ class PlayerCoordinator extends ChangeNotifier {
 
   bool _disposed = false;
   bool _recoveringAuth = false;
+  bool _miniPlayerDismissed = false;
   int _sequence = 0;
 
   ListeningSessionType? get activeType => _activeType;
+  bool get miniPlayerDismissed => _miniPlayerDismissed;
   AudioSessionSnapshot get musicSession => _music;
   AudioSessionSnapshot get podcastSession => _podcast;
   AudioSessionSnapshot? get activeSession => _activeType == null
@@ -213,19 +219,23 @@ class PlayerCoordinator extends ChangeNotifier {
       return AudioSessionSnapshot(type: state.type);
     }
     String? title;
+    String? thumbnailUrl;
     try {
       final detail = await catalogRepository.detail(
         id: state.currentMediaId!,
         type: state.type.contentType,
       );
       title = detail.summary.title;
+      thumbnailUrl = detail.summary.thumbnailUrl;
     } catch (_) {
       title = null;
+      thumbnailUrl = null;
     }
     return AudioSessionSnapshot(
       type: state.type,
       mediaId: state.currentMediaId,
       title: title,
+      thumbnailUrl: thumbnailUrl,
       positionSeconds: state.positionSeconds,
       queue: state.type == ListeningSessionType.music
           ? state.queueMediaIds
@@ -237,13 +247,16 @@ class PlayerCoordinator extends ChangeNotifier {
     required String mediaId,
     required ListeningSessionType type,
     required String title,
+    String? thumbnailUrl,
     List<String>? queue,
     double? initialPositionSeconds,
   }) async {
     if (_disposed) return;
+    _miniPlayerDismissed = false;
     if (_activeType == type &&
         activeMediaId == mediaId &&
         (_ready || _loading)) {
+      _emit();
       return;
     }
 
@@ -272,6 +285,7 @@ class PlayerCoordinator extends ChangeNotifier {
         type: type,
         mediaId: mediaId,
         title: title,
+        thumbnailUrl: thumbnailUrl,
         positionSeconds: initialPositionSeconds ?? 0,
         queue: type == ListeningSessionType.music ? (queue ?? [mediaId]) : [],
       ),
@@ -292,6 +306,7 @@ class PlayerCoordinator extends ChangeNotifier {
     bool autoPlay = true,
   }) async {
     if (_disposed || tracks.isEmpty) return;
+    _miniPlayerDismissed = false;
     final idx = startIndex.clamp(0, tracks.length - 1);
     if (_activeType != null && activeMediaId != null) {
       await _pauseAndSaveCurrentSession();
@@ -368,6 +383,33 @@ class PlayerCoordinator extends ChangeNotifier {
   Future<void> previousTrack() async {
     if (_disposed || !hasPrevious) return;
     await _moveQueueTo(_musicQueueIndex - 1, autoPlay: _playing);
+  }
+
+  /// Jumps directly to [index] in the current Music queue (does not record a Skip).
+  Future<void> jumpToQueueIndex(int index) async {
+    if (_disposed ||
+        _activeType != ListeningSessionType.music ||
+        index < 0 ||
+        index >= _musicQueue.length ||
+        index == _musicQueueIndex) {
+      return;
+    }
+    await _moveQueueTo(index, autoPlay: true);
+  }
+
+  Future<void> seekRelative(Duration delta) async {
+    if (_disposed || !_ready) return;
+    await seek(_position + delta);
+  }
+
+  Future<void> dismissMiniPlayer() async {
+    if (_disposed) return;
+    if (_activeType != null && activeMediaId != null) {
+      await _pauseAndSaveCurrentSession();
+    }
+    if (_disposed) return;
+    _miniPlayerDismissed = true;
+    _emit();
   }
 
   Future<void> _moveQueueTo(int nextIndex, {required bool autoPlay}) async {

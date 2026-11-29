@@ -233,6 +233,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                               item.type,
                             )!,
                             title: item.title,
+                            thumbnailUrl: item.thumbnailUrl,
                           ),
                           const SizedBox(height: 20),
                         ] else if (widget.createPlayerViewModel != null) ...[
@@ -250,6 +251,30 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                                 ),
                             onViewModelChanged: (vm) => _activePlayer = vm,
                           ),
+                          if (item.type == ContentType.video &&
+                              widget.playerCoordinator != null &&
+                              widget.playerCoordinator!.hasAnySession) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: OmniColors.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Text(
+                                'Phiên nghe của bạn đã tạm dừng khi xem video.',
+                                style: TextStyle(
+                                  color: OmniColors.onPrimaryContainer,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 20),
                         ],
                       ],
