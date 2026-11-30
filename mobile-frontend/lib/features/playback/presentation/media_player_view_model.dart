@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/network/api_exception.dart';
 import '../../auth/data/session_store.dart';
 import '../../catalog/models/content_type.dart';
+import '../../catalog/presentation/catalog_message.dart';
 import '../data/playback_repository.dart';
 import '../models/playback_metadata.dart';
 import '../models/playback_report.dart';
@@ -406,6 +407,16 @@ class MediaPlayerViewModel extends ChangeNotifier {
           seq: seq,
           allowAuthRetry: false,
         );
+      } else {
+        _setState(
+          _state.copyWith(
+            loading: false,
+            ready: false,
+            playing: false,
+            buffering: false,
+            message: 'Phiên đăng nhập không còn hợp lệ. Vui lòng thử lại.',
+          ),
+        );
       }
     } finally {
       _recoveringAuth = false;
@@ -696,23 +707,26 @@ class MediaPlayerViewModel extends ChangeNotifier {
   double _seconds(Duration d) => d.inMilliseconds / 1000.0;
 
   void _handleApiError(ApiException error) {
-    final unavailable =
-        error.code == 'MEDIA_UNAVAILABLE' ||
-        error.code == 'CONTENT_UNAVAILABLE';
     final fileMissing = error.code == 'MEDIA_FILE_MISSING';
+    final unavailable =
+        !fileMissing &&
+        (error.code == 'MEDIA_UNAVAILABLE' ||
+            error.code == 'CONTENT_UNAVAILABLE' ||
+            error.statusCode == 404 ||
+            error.statusCode == 410);
     _setState(
       _state.copyWith(
         loading: false,
         ready: false,
+        playing: false,
+        buffering: false,
         unavailable: unavailable,
         fileMissing: fileMissing,
         message: unavailable
-            ? 'Nội dung media không tồn tại hoặc đã ngừng phục vụ.'
+            ? 'Nội dung không tồn tại hoặc đã ngừng phục vụ.'
             : fileMissing
-            ? 'Không tìm thấy tệp media trên máy chủ.'
-            : error.message.isNotEmpty
-            ? error.message
-            : 'Không thể kết nối máy chủ phát media.',
+            ? 'Tệp media tạm thời không sẵn sàng trên máy chủ.'
+            : catalogErrorMessage(error),
       ),
     );
   }

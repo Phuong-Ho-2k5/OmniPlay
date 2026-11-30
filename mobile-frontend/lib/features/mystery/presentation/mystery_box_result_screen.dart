@@ -34,6 +34,10 @@ class MysteryBoxResultScreen extends StatelessWidget {
             final media = state.media;
             final result = state.resultType;
 
+            if (state.drawing && media == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
             if (state.errorMessage != null && media == null) {
               return OmniErrorState(
                 message: state.errorMessage!,

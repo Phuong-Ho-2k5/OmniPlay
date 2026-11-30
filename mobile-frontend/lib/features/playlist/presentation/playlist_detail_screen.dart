@@ -30,6 +30,7 @@ class PlaylistDetailScreen extends StatefulWidget {
 class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
   PlaylistDetail? _detail;
   bool _loading = true;
+  bool _notFound = false;
   String? _error;
   String? _actionError;
   final Set<String> _removingMediaIds = {};
@@ -44,6 +45,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _notFound = false;
       _actionError = null;
     });
     try {
@@ -56,7 +58,10 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = catalogErrorMessage(error);
+        _notFound = isUnavailableApiError(error);
+        _error = _notFound
+            ? 'Playlist không tồn tại hoặc đã bị xóa.'
+            : catalogErrorMessage(error);
         _loading = false;
       });
     }
@@ -139,17 +144,45 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
     final availableCount = _availableTracks().length;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_detail?.name ?? 'Chi tiết playlist')),
+      appBar: AppBar(
+        title: Text(_detail?.name ?? 'Chi tiết playlist'),
+        actions: [
+          IconButton(
+            tooltip: 'Tải lại',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _loading ? null : () => unawaited(_load()),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: _loading && _detail == null
             ? const Center(child: CircularProgressIndicator())
             : _detail == null
-            ? OmniErrorState(
-                message: _error ?? 'Không thể tải playlist.',
-                onRetry: () => unawaited(_load()),
-              )
+            ? (_notFound
+                  ? OmniEmptyState(
+                      icon: Icons.playlist_remove_rounded,
+                      title: 'Playlist không còn tồn tại',
+                      subtitle: _error ?? 'Playlist này có thể đã bị xóa.',
+                      actionLabel: 'Quay lại',
+                      onAction: () => Navigator.of(context).pop(),
+                    )
+                  : OmniErrorState(
+                      message: _error ?? 'Không thể tải playlist.',
+                      onRetry: () => unawaited(_load()),
+                    ))
             : Column(
                 children: [
+                  if (_loading) const LinearProgressIndicator(),
+                  if (_error != null)
+                    MaterialBanner(
+                      content: Text(_error!),
+                      actions: [
+                        TextButton(
+                          onPressed: () => unawaited(_load()),
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
                   if (_actionError != null)
                     MaterialBanner(
                       content: Text(_actionError!),

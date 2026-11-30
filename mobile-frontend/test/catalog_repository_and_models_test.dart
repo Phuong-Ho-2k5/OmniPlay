@@ -44,7 +44,10 @@ void main() {
     expect(uri.path, '/catalog/search');
     expect(uri.queryParameters['q'], 'Nhạc & % + #');
     expect(uri.queryParameters['type'], 'MUSIC');
-    expect(uri.queryParameters['genreId'], '10000000-0000-4000-8000-000000000001');
+    expect(
+      uri.queryParameters['genreId'],
+      '10000000-0000-4000-8000-000000000001',
+    );
   });
 
   test('CatalogPage rejects malformed count or size > 50 and accepts valid empty page', () {
@@ -119,7 +122,9 @@ void main() {
     final repo = RemoteCatalogRepository(api);
 
     await expectLater(
-      repo.thumbnail('https://evil.example/media/20000000-0000-4000-8000-000000000001/thumbnail'),
+      repo.thumbnail(
+        'https://evil.example/media/20000000-0000-4000-8000-000000000001/thumbnail',
+      ),
       throwsA(isA<ApiException>()),
     );
     await expectLater(

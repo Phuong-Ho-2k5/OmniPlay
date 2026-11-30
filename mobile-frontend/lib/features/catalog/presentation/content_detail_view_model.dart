@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../core/network/api_exception.dart';
 import '../../saved/data/saved_repository.dart';
 import '../data/catalog_repository.dart';
 import '../models/content_detail.dart';
@@ -30,8 +29,7 @@ class ContentDetailViewModel extends ChangeNotifier {
       _state = ContentDetailState(detail: detail);
     } catch (error) {
       if (_disposed || sequence != _sequence) return;
-      final unavailable =
-          error is ApiException && error.code == 'CONTENT_UNAVAILABLE';
+      final unavailable = isUnavailableApiError(error);
       _state = ContentDetailState(
         message: catalogErrorMessage(error),
         unavailable: unavailable,

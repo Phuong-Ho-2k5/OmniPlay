@@ -47,44 +47,47 @@ ContentSummary _item(int i, {ContentType type = ContentType.video}) =>
     );
 
 void main() {
-  test('CatalogViewModel ignores stale responses when query changes rapidly', () async {
-    final repo = FakeCatalogRepository();
-    final slowFirst = Completer<CatalogPage>();
+  test(
+    'CatalogViewModel ignores stale responses when query changes rapidly',
+    () async {
+      final repo = FakeCatalogRepository();
+      final slowFirst = Completer<CatalogPage>();
 
-    repo.onList = (query) {
-      if (query.type == ContentType.video) {
-        return slowFirst.future;
-      }
-      return Future.value(
+      repo.onList = (query) {
+        if (query.type == ContentType.video) {
+          return slowFirst.future;
+        }
+        return Future.value(
+          CatalogPage(
+            items: [_item(2, type: ContentType.post)],
+            page: 0,
+            size: 20,
+            totalElements: 1,
+          ),
+        );
+      };
+
+      final vm = CatalogViewModel(repo);
+      vm.setType(ContentType.video);
+      vm.setType(ContentType.post);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vm.state.items.map((e) => e.title), ['Item 2']);
+
+      // Stale first response arrives late -> must be ignored
+      slowFirst.complete(
         CatalogPage(
-          items: [_item(2, type: ContentType.post)],
+          items: [_item(1, type: ContentType.video)],
           page: 0,
           size: 20,
           totalElements: 1,
         ),
       );
-    };
-
-    final vm = CatalogViewModel(repo);
-    vm.setType(ContentType.video);
-    vm.setType(ContentType.post);
-    await Future<void>.delayed(Duration.zero);
-
-    expect(vm.state.items.map((e) => e.title), ['Item 2']);
-
-    // Stale first response arrives late -> must be ignored
-    slowFirst.complete(
-      CatalogPage(
-        items: [_item(1, type: ContentType.video)],
-        page: 0,
-        size: 20,
-        totalElements: 1,
-      ),
-    );
-    await Future<void>.delayed(Duration.zero);
-    expect(vm.state.items.map((e) => e.title), ['Item 2']);
-    vm.dispose();
-  });
+      await Future<void>.delayed(Duration.zero);
+      expect(vm.state.items.map((e) => e.title), ['Item 2']);
+      vm.dispose();
+    },
+  );
 
   test('CatalogViewModel debounces keyword and keeps page 0 items on loadMore failure', () async {
     final repo = FakeCatalogRepository();

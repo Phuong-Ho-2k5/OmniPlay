@@ -571,12 +571,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           message: state.message!,
                           onRetry: _viewModel.retry,
                         )
-                      : OmniEmptyState(
-                          icon: Icons.search_off_rounded,
-                          title: 'Không có nội dung phù hợp',
-                          subtitle: 'Hãy thử đổi từ khóa tìm kiếm hoặc bỏ bớt bộ lọc hiện tại.',
-                          actionLabel: 'Xóa bộ lọc',
-                          onAction: _clear,
+                      : Builder(
+                          builder: (_) {
+                            final hasFilters =
+                                state.query.type != null ||
+                                state.query.genreId != null ||
+                                state.query.keyword.isNotEmpty;
+                            return OmniEmptyState(
+                              icon: hasFilters
+                                  ? Icons.search_off_rounded
+                                  : Icons.explore_off_rounded,
+                              title: hasFilters
+                                  ? 'Không có nội dung phù hợp'
+                                  : 'Chưa có nội dung nào',
+                              subtitle: hasFilters
+                                  ? 'Hãy thử đổi từ khóa tìm kiếm hoặc bỏ bớt bộ lọc hiện tại.'
+                                  : 'Hiện chưa có nội dung nào để hiển thị.',
+                              actionLabel: hasFilters
+                                  ? 'Xóa bộ lọc'
+                                  : 'Tải lại',
+                              onAction: hasFilters ? _clear : _viewModel.retry,
+                            );
+                          },
                         ),
                 )
               else ...[

@@ -30,16 +30,24 @@ class AuthFormValidator {
     if (address.isEmpty ||
         address.runes.length > 255 ||
         !_isUnicode(address) ||
-        address.contains('\u0000')) {
-      errors['email'] = 'Vui lòng nhập email không quá 255 ký tự.';
+        address.contains('\u0000') ||
+        !_isBasicEmail(address)) {
+      errors['email'] = 'Vui lòng nhập email hợp lệ.';
     }
     if (!_isUnicode(password) ||
         password.runes.length < 8 ||
         utf8.encode(password).length > 72) {
-      errors['password'] =
-          'Mật khẩu cần ít nhất 8 ký tự và không quá 72 byte UTF-8.';
+      errors['password'] = 'Mật khẩu cần từ 8 đến 72 ký tự.';
     }
     return errors;
+  }
+
+  static bool _isBasicEmail(String value) {
+    final at = value.indexOf('@');
+    if (at <= 0 || at != value.lastIndexOf('@')) return false;
+    final domain = value.substring(at + 1);
+    final dot = domain.indexOf('.');
+    return dot > 0 && dot < domain.length - 1 && !value.contains(' ');
   }
 
   static bool _isUnicode(String value) {

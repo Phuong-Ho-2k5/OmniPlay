@@ -62,9 +62,87 @@ class _FullscreenVideoScreenState extends State<FullscreenVideoScreen> {
       builder: (context, _) {
         final state = widget.viewModel.state;
         final controller = widget.viewModel.videoController;
+        if (state.message != null) {
+          return SafeArea(
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: IconButton(
+                    tooltip: 'Thoát toàn màn hình',
+                    color: Colors.white,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          state.unavailable || state.fileMissing
+                              ? Icons.error_outline_rounded
+                              : Icons.wifi_off_rounded,
+                          color: Colors.white70,
+                          size: 40,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          state.message!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 12,
+                          children: [
+                            if (!state.unavailable && !state.fileMissing)
+                              FilledButton.icon(
+                                onPressed: () =>
+                                    unawaited(widget.viewModel.retry()),
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: const Text('Thử lại'),
+                              ),
+                            OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white54),
+                              ),
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('Quay lại'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
         if (controller == null) {
-          return const Center(
-            child: CircularProgressIndicator(color: Colors.white),
+          return SafeArea(
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: IconButton(
+                    tooltip: 'Thoát toàn màn hình',
+                    color: Colors.white,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+              ],
+            ),
           );
         }
         final totalSeconds = state.duration.inMilliseconds / 1000.0;
@@ -106,23 +184,24 @@ class _FullscreenVideoScreenState extends State<FullscreenVideoScreen> {
                     ),
                   ),
                 ),
-                Center(
-                  child: IconButton.filled(
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black54,
-                      foregroundColor: Colors.white,
-                    ),
-                    iconSize: 44,
-                    tooltip: state.playing ? 'Tạm dừng' : 'Phát',
-                    onPressed: () =>
-                        unawaited(widget.viewModel.togglePlayPause()),
-                    icon: Icon(
-                      state.playing
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded,
+                if (!state.buffering)
+                  Center(
+                    child: IconButton.filled(
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black54,
+                        foregroundColor: Colors.white,
+                      ),
+                      iconSize: 44,
+                      tooltip: state.playing ? 'Tạm dừng' : 'Phát',
+                      onPressed: () =>
+                          unawaited(widget.viewModel.togglePlayPause()),
+                      icon: Icon(
+                        state.playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                      ),
                     ),
                   ),
-                ),
                 Positioned(
                   left: 16,
                   right: 16,

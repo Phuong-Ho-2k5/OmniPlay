@@ -249,7 +249,17 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                   },
                 ),
                 const SizedBox(height: 24),
-                if (mediaId == null)
+                if (mediaId == null && c.loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 64),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (mediaId == null && c.errorMessage != null)
+                  OmniErrorState(
+                    message: c.errorMessage!,
+                    onRetry: () => unawaited(c.switchSession(activeType)),
+                  )
+                else if (mediaId == null)
                   OmniEmptyState(
                     icon: activeType == ListeningSessionType.music
                         ? Icons.music_note_rounded

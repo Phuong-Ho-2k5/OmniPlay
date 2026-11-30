@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/network/api_exception.dart';
 import '../../auth/data/session_store.dart';
 import '../../catalog/data/catalog_repository.dart';
+import '../../catalog/presentation/catalog_message.dart';
 import '../data/listening_session_repository.dart';
 import '../data/playback_repository.dart';
 import '../models/listening_session.dart';
@@ -574,15 +575,13 @@ class PlayerCoordinator extends ChangeNotifier {
     } on ApiException catch (error) {
       if (_disposed || seq != _sequence) return;
       _loading = false;
-      _unavailable =
-          error.code == 'MEDIA_UNAVAILABLE' ||
-          error.code == 'CONTENT_UNAVAILABLE' ||
-          error.code == 'MEDIA_FILE_MISSING';
+      _ready = false;
+      _playing = false;
+      _buffering = false;
+      _unavailable = isUnavailableApiError(error);
       _errorMessage = _unavailable
           ? 'Nội dung của phiên nghe không còn khả dụng. Vui lòng chọn nội dung khác.'
-          : (error.message.isNotEmpty
-                ? error.message
-                : 'Không thể tải phiên nghe.');
+          : catalogErrorMessage(error);
       _emit();
     } catch (_) {
       if (_disposed || seq != _sequence) return;
@@ -729,9 +728,14 @@ class PlayerCoordinator extends ChangeNotifier {
             unawaited(_recoverAuth());
             return;
           }
+          _ready = false;
           _playing = false;
           _buffering = false;
-          _errorMessage = 'Lỗi phát âm thanh. Vui lòng thử lại.';
+          final missing = _looksNotFound(error);
+          _unavailable = missing;
+          _errorMessage = missing
+              ? 'Nội dung không còn khả dụng.'
+              : 'Lỗi phát âm thanh. Vui lòng kiểm tra kết nối và thử lại.';
           _emit();
         },
       ),
@@ -933,7 +937,15 @@ class PlayerCoordinator extends ChangeNotifier {
     final seq = ++_sequence;
     try {
       final ok = await _tryRefreshAuth(auth);
-      if (_disposed || seq != _sequence || !ok) return;
+      if (_disposed || seq != _sequence) return;
+      if (!ok) {
+        _ready = false;
+        _playing = false;
+        _buffering = false;
+        _errorMessage = 'Phiên đăng nhập không còn hợp lệ. Vui lòng thử lại.';
+        _emit();
+        return;
+      }
       await _disposeAudioPlayer();
       await _openAudioStream(
         metadata: meta,

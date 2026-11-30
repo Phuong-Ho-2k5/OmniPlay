@@ -94,7 +94,9 @@ class MiniPlayerBar extends StatelessWidget {
                                     ),
                                     Text(
                                       coordinator.errorMessage ??
-                                          (coordinator.playing
+                                          (coordinator.buffering
+                                              ? 'Đang tải đệm…'
+                                              : coordinator.playing
                                               ? 'Đang phát • ${activeType.label}'
                                               : 'Tạm dừng • ${activeType.label}'),
                                       maxLines: 1,
@@ -132,6 +134,14 @@ class MiniPlayerBar extends StatelessWidget {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
+                      )
+                    else if (coordinator.errorMessage != null &&
+                        !coordinator.unavailable)
+                      IconButton.filledTonal(
+                        tooltip: 'Thử lại',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.refresh_rounded),
+                        onPressed: () => unawaited(coordinator.retryCurrent()),
                       )
                     else if (mediaId != null && !coordinator.unavailable)
                       IconButton.filled(

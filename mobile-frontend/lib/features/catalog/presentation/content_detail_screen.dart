@@ -54,6 +54,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   late final ContentDetailViewModel _viewModel;
   MediaPlayerViewModel? _activePlayer;
   bool _exiting = false;
+  bool _addingToPlaylist = false;
   @override
   void initState() {
     super.initState();
@@ -75,12 +76,13 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
 
   Future<void> _showAddToPlaylistSheet() async {
     final repo = widget.playlistRepository;
-    if (repo == null) return;
+    if (repo == null || _addingToPlaylist) return;
     final selectedId = await showModalBottomSheet<String>(
       context: context,
       builder: (sheetContext) => _PickPlaylistSheet(repository: repo),
     );
     if (selectedId == null || !mounted) return;
+    setState(() => _addingToPlaylist = true);
     try {
       await repo.addItem(playlistId: selectedId, mediaId: widget.id);
       if (!mounted) return;
@@ -92,6 +94,8 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(catalogErrorMessage(error))));
+    } finally {
+      if (mounted) setState(() => _addingToPlaylist = false);
     }
   }
 
@@ -124,10 +128,26 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
         actions: [
           if (widget.type == ContentType.music &&
               widget.playlistRepository != null)
-            IconButton(
-              tooltip: 'Thêm vào playlist',
-              icon: const Icon(Icons.playlist_add),
-              onPressed: () => unawaited(_showAddToPlaylistSheet()),
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) {
+                if (_viewModel.state.detail == null) {
+                  return const SizedBox.shrink();
+                }
+                return IconButton(
+                  tooltip: 'Thêm vào playlist',
+                  icon: _addingToPlaylist
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.playlist_add),
+                  onPressed: _addingToPlaylist
+                      ? null
+                      : () => unawaited(_showAddToPlaylistSheet()),
+                );
+              },
             ),
           if (widget.savedRepository != null)
             ListenableBuilder(
@@ -408,6 +428,10 @@ class _PickPlaylistSheetState extends State<_PickPlaylistSheet> {
   }
 
   Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final page = await widget.repository.list(page: 0, size: 50);
       if (!mounted) return;
@@ -443,7 +467,17 @@ class _PickPlaylistSheetState extends State<_PickPlaylistSheet> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_error != null)
-            Text(_error!, textAlign: TextAlign.center)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_error!, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton.tonal(
+                  onPressed: () => unawaited(_load()),
+                  child: const Text('Thử lại'),
+                ),
+              ],
+            )
           else if (_playlists.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),

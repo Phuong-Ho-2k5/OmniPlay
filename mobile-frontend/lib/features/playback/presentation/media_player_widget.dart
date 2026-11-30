@@ -133,7 +133,7 @@ class _MediaPlayerWidgetState extends State<MediaPlayerWidget>
                     Expanded(child: Text(state.message!)),
                   ],
                 ),
-                if (!state.unavailable) ...[
+                if (!state.unavailable && !state.fileMissing) ...[
                   const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerRight,
@@ -147,11 +147,24 @@ class _MediaPlayerWidgetState extends State<MediaPlayerWidget>
                 Row(
                   children: [
                     IconButton.filled(
-                      tooltip: state.playing ? 'Tạm dừng' : 'Phát',
-                      icon: Icon(
-                        state.playing ? Icons.pause : Icons.play_arrow,
-                      ),
-                      onPressed: () => unawaited(_viewModel.togglePlayPause()),
+                      tooltip: state.buffering
+                          ? 'Đang tải đệm…'
+                          : (state.playing ? 'Tạm dừng' : 'Phát'),
+                      icon: state.buffering
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(
+                              state.playing ? Icons.pause : Icons.play_arrow,
+                            ),
+                      onPressed: state.buffering
+                          ? null
+                          : () => unawaited(_viewModel.togglePlayPause()),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

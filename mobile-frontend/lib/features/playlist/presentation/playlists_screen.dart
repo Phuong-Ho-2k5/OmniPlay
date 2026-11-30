@@ -329,6 +329,7 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
   }
 
   Future<void> _submit() async {
+    if (_submitting) return;
     final trimmed = _controller.text.trim();
     if (trimmed.isEmpty || trimmed.runes.length > 120) {
       setState(() => _errorText = 'Tên playlist phải có từ 1 đến 120 ký tự.');

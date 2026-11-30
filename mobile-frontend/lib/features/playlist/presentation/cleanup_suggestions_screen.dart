@@ -76,7 +76,6 @@ class _CleanupSuggestionsScreenState extends State<CleanupSuggestionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Dọn playlist'),
@@ -97,33 +96,18 @@ class _CleanupSuggestionsScreenState extends State<CleanupSuggestionsScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (state.items.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        state.message != null
-                            ? Icons.cloud_off_outlined
-                            : Icons.check_circle_outline,
-                        size: 48,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        state.message ?? 'Không có bài nhạc nào cần dọn lúc này. Gợi ý sẽ xuất hiện khi một bài trong playlist bị bỏ qua từ 6 lần trở lên.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 12),
-                      if (state.message != null)
-                        FilledButton(
-                          onPressed: () => unawaited(_viewModel.load()),
-                          child: const Text('Thử lại'),
-                        ),
-                    ],
-                  ),
-                ),
+              if (state.message != null) {
+                return OmniErrorState(
+                  message: state.message!,
+                  onRetry: () => unawaited(_viewModel.load()),
+                );
+              }
+              return OmniEmptyState(
+                icon: Icons.check_circle_outline_rounded,
+                title: 'Playlist đã gọn gàng',
+                subtitle: 'Không có bài nhạc nào cần dọn lúc này. Gợi ý sẽ xuất hiện khi một bài bị bỏ qua từ 6 lần trở lên.',
+                actionLabel: 'Quay lại',
+                onAction: () => Navigator.of(context).pop(),
               );
             }
 
@@ -131,6 +115,18 @@ class _CleanupSuggestionsScreenState extends State<CleanupSuggestionsScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 if (state.loading) const LinearProgressIndicator(),
+                if (state.message != null) ...[
+                  MaterialBanner(
+                    content: Text(state.message!),
+                    actions: [
+                      TextButton(
+                        onPressed: () => unawaited(_viewModel.load()),
+                        child: const Text('Thử lại'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (state.actionError != null) ...[
                   MaterialBanner(
                     content: Text(state.actionError!),

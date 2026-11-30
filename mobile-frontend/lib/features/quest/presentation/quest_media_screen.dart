@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/omni_widgets.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/models/content_summary.dart';
 import '../../catalog/models/content_type.dart';
@@ -105,7 +106,9 @@ class _QuestMediaScreenState extends State<QuestMediaScreen> {
           IconButton(
             tooltip: 'Tải lại',
             icon: const Icon(Icons.refresh),
-            onPressed: () => unawaited(_load(0, reset: false)),
+            onPressed: _loading
+                ? null
+                : () => unawaited(_load(0, reset: false)),
           ),
         ],
       ),
@@ -116,33 +119,19 @@ class _QuestMediaScreenState extends State<QuestMediaScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (_items.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _message != null
-                            ? Icons.cloud_off_outlined
-                            : Icons.inbox_outlined,
-                        size: 48,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        _message ?? 'Không có media khả dụng nào phù hợp với nhiệm vụ này.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 12),
-                      if (_message != null)
-                        FilledButton(
-                          onPressed: () => unawaited(_load(0, reset: true)),
-                          child: const Text('Thử lại'),
-                        ),
-                    ],
-                  ),
-                ),
+              if (_message != null) {
+                return OmniErrorState(
+                  message: _message!,
+                  onRetry: () => unawaited(_load(0, reset: true)),
+                );
+              }
+              return OmniEmptyState(
+                icon: Icons.inbox_outlined,
+                title: 'Chưa có nội dung phù hợp',
+                subtitle:
+                    'Hiện không có nội dung khả dụng nào cho nhiệm vụ này.',
+                actionLabel: 'Quay lại',
+                onAction: () => Navigator.of(context).pop(),
               );
             }
 
@@ -150,6 +139,18 @@ class _QuestMediaScreenState extends State<QuestMediaScreen> {
               slivers: [
                 if (_loading)
                   const SliverToBoxAdapter(child: LinearProgressIndicator()),
+                if (_message != null)
+                  SliverToBoxAdapter(
+                    child: MaterialBanner(
+                      content: Text(_message!),
+                      actions: [
+                        TextButton(
+                          onPressed: () => unawaited(_load(0, reset: false)),
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (widget.quest.sourceScope == QuestSourceScope.saved)
                   SliverToBoxAdapter(
                     child: Padding(

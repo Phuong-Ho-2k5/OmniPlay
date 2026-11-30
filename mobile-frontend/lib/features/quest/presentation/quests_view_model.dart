@@ -112,13 +112,10 @@ class QuestsViewModel extends ChangeNotifier {
       if (_disposed) return null;
       if (error.code == 'QUEST_EXPIRED') {
         _updateSingleQuestStatus(quest.id, QuestStatus.expired);
-        _notice =
-            'Quest đã hết hạn do sang ngày mới. Đang tải bộ Quest hôm nay.';
+        _notice = 'Nhiệm vụ đã hết hạn do sang ngày mới. Đang tải bộ nhiệm vụ hôm nay.';
         unawaited(ensureToday());
       } else {
-        _claimErrors[quest.id] = error.message.isNotEmpty
-            ? error.message
-            : catalogErrorMessage(error);
+        _claimErrors[quest.id] = catalogErrorMessage(error);
       }
       return null;
     } catch (error) {

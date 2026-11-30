@@ -112,13 +112,18 @@ class _MysteryBoxFilterScreenState extends State<MysteryBoxFilterScreen> {
       appBar: AppBar(
         title: const Text('Mystery Box'),
         actions: [
-          TextButton(
-            onPressed: () {
-              _customDurationController.clear();
-              setState(() => _durationError = null);
-              _viewModel.resetFilters();
-            },
-            child: const Text('Đặt lại'),
+          ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => TextButton(
+              onPressed: _viewModel.state.drawing
+                  ? null
+                  : () {
+                      _customDurationController.clear();
+                      setState(() => _durationError = null);
+                      _viewModel.resetFilters();
+                    },
+              child: const Text('Đặt lại'),
+            ),
           ),
         ],
       ),
