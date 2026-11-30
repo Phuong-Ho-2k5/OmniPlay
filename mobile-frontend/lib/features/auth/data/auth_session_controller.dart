@@ -206,7 +206,7 @@ class AuthSessionController extends ChangeNotifier implements SessionStore {
                 ? 'Đã xóa phiên trên thiết bị. Đang chờ xác nhận đăng xuất…'
                 : _logoutUnconfirmed
                 ? 'Đã xóa phiên trên thiết bị. Chưa xác nhận đăng xuất trên máy chủ.'
-                : 'Đã đăng xuất.';
+                : null;
             _notify();
           } catch (_) {
             if (isCurrent(generation)) {
@@ -256,9 +256,10 @@ class AuthSessionController extends ChangeNotifier implements SessionStore {
 
   Future<LogoutOutcome> _beginLogout() {
     final token = _tokens?.refreshToken;
-    final local = clear(
-      notice: 'Đang đăng xuất…',
-    ).then<bool>((_) => true, onError: (Object _, StackTrace stack) => false);
+    final local = clear().then<bool>(
+      (_) => true,
+      onError: (Object _, StackTrace stack) => false,
+    );
     final generation = _generation;
     late final Future<LogoutOutcome> flight;
     flight = _finishLogout(local, _revoke(token), generation).whenComplete(() {
@@ -271,9 +272,10 @@ class AuthSessionController extends ChangeNotifier implements SessionStore {
 
   Future<LogoutOutcome> _executeLogout() {
     final token = _tokens?.refreshToken;
-    final local = clear(
-      notice: 'Đang đăng xuất…',
-    ).then<bool>((_) => true, onError: (Object _, StackTrace stack) => false);
+    final local = clear().then<bool>(
+      (_) => true,
+      onError: (Object _, StackTrace stack) => false,
+    );
     final generation = _generation;
     _logoutGeneration = generation;
     return _finishLogout(local, _revoke(token), generation);
@@ -313,7 +315,7 @@ class AuthSessionController extends ChangeNotifier implements SessionStore {
               '${serverConfirmed ? '' : ' Chưa xác nhận đăng xuất trên máy chủ.'}';
         }
       } else {
-        _notice = serverConfirmed ? 'Đã đăng xuất.' : 'Đã xóa phiên trên thiết bị. Chưa xác nhận đăng xuất trên máy chủ. Vui lòng kiểm tra kết nối.';
+        _notice = serverConfirmed ? null : 'Đã xóa phiên trên thiết bị. Chưa xác nhận đăng xuất trên máy chủ. Vui lòng kiểm tra kết nối.';
       }
       _notify();
     }

@@ -175,42 +175,15 @@ class _CoordinatedAudioPlayerWidgetState
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Đã phát thực tế: ${c.coveragePercent}%',
-                      style: theme.textTheme.bodySmall,
+                if (c.resumedFrom != null && !c.playing) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tiếp tục từ ${_format(c.resumedFrom!)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.secondary,
                     ),
-                    if (c.resumedFrom != null && !c.playing)
-                      Text(
-                        'Tiếp tục từ ${_format(c.resumedFrom!)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.secondary,
-                        ),
-                      ),
-                    if (c.completed)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            size: 16,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Hoàn thành',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+                  ),
+                ],
                 if (c.syncError != null) ...[
                   const SizedBox(height: 8),
                   Row(

@@ -36,129 +36,136 @@ class MiniPlayerBar extends StatelessWidget {
                 .clamp(0.0, 1.0)
           : 0.0;
 
-      return DecoratedBox(
-        decoration: const BoxDecoration(
-          color: OmniColors.surface,
-          border: Border(top: BorderSide(color: OmniColors.outline)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (mediaId != null)
-              LinearProgressIndicator(value: progress, minHeight: 2.5),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: onOpenPlayer,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: OmniColors.primaryContainer,
-                                borderRadius: BorderRadius.circular(10),
+      return Material(
+        color: OmniColors.surface,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: OmniColors.outline)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (mediaId != null)
+                LinearProgressIndicator(value: progress, minHeight: 2.5),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: onOpenPlayer,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: OmniColors.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  activeType == ListeningSessionType.music
+                                      ? Icons.music_note_rounded
+                                      : Icons.podcasts_rounded,
+                                  color: OmniColors.primary,
+                                ),
                               ),
-                              child: Icon(
-                                activeType == ListeningSessionType.music
-                                    ? Icons.music_note_rounded
-                                    : Icons.podcasts_rounded,
-                                color: OmniColors.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
-                                  ),
-                                  Text(
-                                    coordinator.errorMessage ??
-                                        (coordinator.playing
-                                            ? 'Đang phát • ${activeType.label}'
-                                            : 'Tạm dừng • ${activeType.label}'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: coordinator.errorMessage != null
-                                          ? OmniColors.danger
-                                          : OmniColors.textSecondary,
+                                    Text(
+                                      coordinator.errorMessage ??
+                                          (coordinator.playing
+                                              ? 'Đang phát • ${activeType.label}'
+                                              : 'Tạm dừng • ${activeType.label}'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color:
+                                                coordinator.errorMessage != null
+                                                ? OmniColors.danger
+                                                : OmniColors.textSecondary,
+                                          ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (coordinator.hasMusicQueue)
-                    IconButton(
-                      tooltip: 'Bài trước',
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.skip_previous_rounded),
-                      onPressed: coordinator.hasPrevious
-                          ? () => unawaited(coordinator.previousTrack())
-                          : null,
-                    ),
-                  if (coordinator.loading || coordinator.buffering)
-                    const Padding(
-                      padding: EdgeInsets.all(10),
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    if (coordinator.hasMusicQueue)
+                      IconButton(
+                        tooltip: 'Bài trước',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.skip_previous_rounded),
+                        onPressed: coordinator.hasPrevious
+                            ? () => unawaited(coordinator.previousTrack())
+                            : null,
                       ),
-                    )
-                  else if (mediaId != null && !coordinator.unavailable)
-                    IconButton.filled(
-                      tooltip: coordinator.playing ? 'Tạm dừng' : 'Phát',
-                      visualDensity: VisualDensity.compact,
-                      icon: Icon(
-                        coordinator.playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
+                    if (coordinator.loading || coordinator.buffering)
+                      const Padding(
+                        padding: EdgeInsets.all(10),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    else if (mediaId != null && !coordinator.unavailable)
+                      IconButton.filled(
+                        tooltip: coordinator.playing ? 'Tạm dừng' : 'Phát',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          coordinator.playing
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                        ),
+                        onPressed: () =>
+                            unawaited(coordinator.togglePlayPause()),
                       ),
-                      onPressed: () => unawaited(coordinator.togglePlayPause()),
-                    ),
-                  if (coordinator.hasMusicQueue)
+                    if (coordinator.hasMusicQueue)
+                      IconButton(
+                        tooltip: 'Bài tiếp theo',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.skip_next_rounded),
+                        onPressed: coordinator.hasNext
+                            ? () => unawaited(coordinator.nextTrack())
+                            : null,
+                      ),
                     IconButton(
-                      tooltip: 'Bài tiếp theo',
+                      tooltip: 'Đóng trình phát nhỏ',
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.skip_next_rounded),
-                      onPressed: coordinator.hasNext
-                          ? () => unawaited(coordinator.nextTrack())
-                          : null,
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      onPressed: () =>
+                          unawaited(coordinator.dismissMiniPlayer()),
                     ),
-                  IconButton(
-                    tooltip: 'Đóng trình phát nhỏ',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    onPressed: () => unawaited(coordinator.dismissMiniPlayer()),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     },

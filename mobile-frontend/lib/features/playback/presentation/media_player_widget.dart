@@ -99,13 +99,14 @@ class _MediaPlayerWidgetState extends State<MediaPlayerWidget>
                             ),
                             tooltip: 'Toàn màn hình',
                             icon: const Icon(Icons.fullscreen_rounded),
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => FullscreenVideoScreen(
-                                  viewModel: _viewModel,
+                            onPressed: () =>
+                                Navigator.of(context, rootNavigator: true).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => FullscreenVideoScreen(
+                                      viewModel: _viewModel,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
                           ),
                         ),
                       ],
@@ -210,42 +211,15 @@ class _MediaPlayerWidgetState extends State<MediaPlayerWidget>
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Đã phát thực tế: ${state.coveragePercent}%',
-                      style: theme.textTheme.bodySmall,
+                if (state.resumedFrom != null && !state.playing) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tiếp tục từ ${_format(state.resumedFrom!)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.secondary,
                     ),
-                    if (state.resumedFrom != null && !state.playing)
-                      Text(
-                        'Tiếp tục từ ${_format(state.resumedFrom!)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.secondary,
-                        ),
-                      ),
-                    if (state.completed)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            size: 16,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Hoàn thành',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+                  ),
+                ],
                 if (state.syncError != null) ...[
                   const SizedBox(height: 8),
                   Row(

@@ -85,10 +85,20 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
     appBar: AppBar(
       title: const Text('Playlist'),
       actions: [
-        IconButton(
-          tooltip: 'Dọn playlist',
-          icon: const Icon(Icons.cleaning_services_outlined),
-          onPressed: widget.onOpenCleanupSuggestions,
+        ListenableBuilder(
+          listenable: widget.viewModel,
+          builder: (context, _) {
+            final count = widget.viewModel.state.cleanupSuggestionCount;
+            return IconButton(
+              tooltip: 'Dọn playlist',
+              icon: Badge.count(
+                count: count,
+                isLabelVisible: count > 0,
+                child: const Icon(Icons.cleaning_services_outlined),
+              ),
+              onPressed: widget.onOpenCleanupSuggestions,
+            );
+          },
         ),
         IconButton(
           tooltip: 'Tải lại',

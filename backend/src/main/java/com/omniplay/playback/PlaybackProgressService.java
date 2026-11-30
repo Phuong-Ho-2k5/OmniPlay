@@ -131,10 +131,13 @@ public class PlaybackProgressService {
         }
 
         Instant receivedAt = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        Instant earliestAllowed = attempt.startedAt().minusSeconds(Math.max(0, properties.getClockSkewSeconds()));
+        long skewSeconds = Math.max(0, properties.getClockSkewSeconds());
+        Instant earliestAllowed = attempt.startedAt().minusSeconds(skewSeconds);
+        Instant latestAllowed = receivedAt.plusSeconds(skewSeconds);
 
         List<PlaybackSegmentRequest> rawSegments = request.segments() == null ? List.of() : request.segments();
         Map<Long, NormalizedSegment> incoming = new LinkedHashMap<>();
+        Instant effectiveReceivedAt = receivedAt;
         for (int i = 0; i < rawSegments.size(); i++) {
             PlaybackSegmentRequest seg = rawSegments.get(i);
             String prefix = "segments[" + i + "]";
@@ -150,9 +153,12 @@ public class PlaybackProgressService {
             }
             Instant playedFrom = parseUtcInstant(seg.playedFrom(), prefix + ".playedFrom");
             Instant playedTo = parseUtcInstant(seg.playedTo(), prefix + ".playedTo");
-            if (!playedTo.isAfter(playedFrom) || playedTo.isAfter(receivedAt) || playedFrom.isBefore(earliestAllowed)) {
+            if (!playedTo.isAfter(playedFrom) || playedTo.isAfter(latestAllowed) || playedFrom.isBefore(earliestAllowed)) {
                 throw new ApiException(ErrorCode.VALIDATION_ERROR,
                         Map.of(prefix, "Thời điểm phát không hợp lệ so với lượt phát và đồng hồ máy chủ."));
+            }
+            if (playedTo.isAfter(effectiveReceivedAt)) {
+                effectiveReceivedAt = playedTo;
             }
             var normalized = new NormalizedSegment(seg.eventSeq(), questSetId, start, end, playedFrom, playedTo);
             var duplicateInPayload = incoming.putIfAbsent(seg.eventSeq(), normalized);
@@ -173,7 +179,7 @@ public class PlaybackProgressService {
                 continue;
             }
             repository.insertSegment(progress.progressId(), attemptId, seg.eventSeq(), seg.questSetId(),
-                    seg.startSecond(), seg.endSecond(), seg.playedFrom(), seg.playedTo(), receivedAt);
+                    seg.startSecond(), seg.endSecond(), seg.playedFrom(), seg.playedTo(), effectiveReceivedAt);
         }
 
         BigDecimal coveredSeconds = PlaybackSegmentMerger.mergeTotalSeconds(

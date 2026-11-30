@@ -45,6 +45,7 @@ typedef PlayerViewModelFactory = MediaPlayerViewModel Function({
 typedef PlayerCoordinatorFactory = PlayerCoordinator Function({
   String? Function(DateTime nowUtc)? activeQuestSetId,
   void Function(List<QuestProgressUpdate> updates)? onQuestUpdates,
+  VoidCallback? onSkipRecorded,
 });
 
 /// A session owns its entire navigation stack, including detail routes, tabs, and mini player.
@@ -101,6 +102,7 @@ class _CatalogSessionState extends State<CatalogSession> {
     _coordinator = widget.createPlayerCoordinator(
       activeQuestSetId: _questsViewModel.activeQuestSetIdFor,
       onQuestUpdates: _questsViewModel.applyProgressUpdates,
+      onSkipRecorded: () => unawaited(_playlistsViewModel.refresh()),
     );
     unawaited(_coordinator.restoreSessions());
   }

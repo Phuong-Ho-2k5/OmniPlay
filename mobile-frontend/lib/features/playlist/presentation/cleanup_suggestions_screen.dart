@@ -144,11 +144,12 @@ class _CleanupSuggestionsScreenState extends State<CleanupSuggestionsScreen> {
                   const SizedBox(height: 12),
                 ],
                 Card(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: OmniColors.primaryContainer,
                   child: const Padding(
-                    padding: EdgeInsets.all(12),
+                    padding: EdgeInsets.all(14),
                     child: Text(
-                      'Bạn luôn là người quyết định. Gợi ý xuất hiện khi bài nhạc bị bỏ qua hợp lệ từ 6 lần trở lên trong cùng playlist; OmniPlay không tự gỡ bài.',
+                      'Những bài bạn thường bỏ qua trong playlist sẽ hiện ở đây để bạn tự chọn giữ lại hoặc gỡ ra.',
+                      style: TextStyle(color: OmniColors.onPrimaryContainer),
                     ),
                   ),
                 ),

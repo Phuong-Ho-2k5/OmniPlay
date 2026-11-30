@@ -267,11 +267,6 @@ class _MysteryBoxFilterScreenState extends State<MysteryBoxFilterScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Các bộ lọc kết hợp theo điều kiện AND và chỉ áp dụng cho Video, Nhạc và Podcast.',
-                  style: theme.textTheme.bodySmall,
-                ),
               ],
             );
           },

@@ -105,6 +105,7 @@ class AppDependencies {
   PlayerCoordinator createPlayerCoordinator({
     String? Function(DateTime nowUtc)? activeQuestSetId,
     void Function(List<QuestProgressUpdate> updates)? onQuestUpdates,
+    void Function()? onSkipRecorded,
   }) => PlayerCoordinator(
     playbackRepository: playbackRepository,
     sessionRepository: listeningSessionRepository,
@@ -112,6 +113,7 @@ class AppDependencies {
     lifecycleCoordinator: playbackLifecycleCoordinator,
     activeQuestSetId: activeQuestSetId,
     onQuestUpdates: onQuestUpdates,
+    onSkipRecorded: onSkipRecorded,
   );
   MediaPlayerViewModel createMediaPlayerViewModel({
     required String mediaId,

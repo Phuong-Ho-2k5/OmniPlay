@@ -76,8 +76,7 @@ class CleanupSuggestionsViewModel extends ChangeNotifier {
       _feedbackMessage = switch (action) {
         CleanupAction.keep =>
           'Đã giữ "${item.title}" và đặt lại bộ đếm bỏ qua về 0.',
-        CleanupAction.dismiss =>
-          'Đã ẩn gợi ý cho "${item.title}" cho đến lượt skip hợp lệ kế tiếp.',
+        CleanupAction.dismiss => 'Đã ẩn gợi ý cho "${item.title}".',
         CleanupAction.remove => 'Đã gỡ "${item.title}" khỏi playlist.',
       };
       onChanged?.call();

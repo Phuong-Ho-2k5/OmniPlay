@@ -412,23 +412,6 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                           ),
                         ),
                         const Spacer(),
-                        if (c.completed)
-                          const Text(
-                            'Đã hoàn thành (≥ 90%)',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: OmniColors.success,
-                            ),
-                          )
-                        else
-                          Text(
-                            'Độ phủ: ${c.coveragePercent}%',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: OmniColors.textSecondary,
-                            ),
-                          ),
-                        const Spacer(),
                         Text(
                           _format(c.duration),
                           style: theme.textTheme.bodySmall?.copyWith(

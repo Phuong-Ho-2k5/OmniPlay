@@ -73,6 +73,7 @@ class PlayerCoordinator extends ChangeNotifier {
     DateTime Function()? now,
     this.activeQuestSetId,
     this.onQuestUpdates,
+    this.onSkipRecorded,
   }) : _now = now ?? (() => DateTime.now().toUtc()) {
     _unregisterLifecycle = lifecycleCoordinator?.register(stopAndFlush);
   }
@@ -83,6 +84,7 @@ class PlayerCoordinator extends ChangeNotifier {
   final DateTime Function() _now;
   final String? Function(DateTime nowUtc)? activeQuestSetId;
   final void Function(List<QuestProgressUpdate> updates)? onQuestUpdates;
+  final VoidCallback? onSkipRecorded;
   VoidCallback? _unregisterLifecycle;
 
   static const Duration _reportInterval = Duration(seconds: 15);
@@ -372,9 +374,12 @@ class PlayerCoordinator extends ChangeNotifier {
     _skipSentForAttempt = true;
     try {
       if (!await _ensureAttemptRegistered()) return;
-      await playbackRepository
+      final result = await playbackRepository
           .recordSkip(attemptId: tracker.attemptId)
           .timeout(const Duration(seconds: 3));
+      if (result.recorded) {
+        onSkipRecorded?.call();
+      }
     } catch (_) {
       // Best-effort: network or server failure must not block advancing to the next track.
     }

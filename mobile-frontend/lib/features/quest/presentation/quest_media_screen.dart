@@ -159,7 +159,7 @@ class _QuestMediaScreenState extends State<QuestMediaScreen> {
                         child: const Padding(
                           padding: EdgeInsets.all(12),
                           child: Text(
-                            'Danh sách media Đã lưu được chụp cố định tại thời điểm cấp bộ Quest hôm nay.',
+                            'Các nội dung bạn đã lưu phù hợp với nhiệm vụ hôm nay.',
                           ),
                         ),
                       ),

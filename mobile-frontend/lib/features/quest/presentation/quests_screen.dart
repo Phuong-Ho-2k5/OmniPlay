@@ -205,8 +205,8 @@ class _QuestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scopeTag = quest.sourceScope == QuestSourceScope.saved
-        ? 'Đã lưu (snapshot)'
-        : 'Kho nội dung';
+        ? 'Từ Đã lưu'
+        : 'Khám phá';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -216,7 +216,7 @@ class _QuestCard extends StatelessWidget {
             Row(
               children: [
                 Chip(
-                  label: Text('${quest.code} • Slot ${quest.slot}'),
+                  label: Text('Nhiệm vụ ${quest.slot}'),
                   visualDensity: VisualDensity.compact,
                 ),
                 const SizedBox(width: 8),
