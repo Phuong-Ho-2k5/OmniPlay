@@ -49,6 +49,7 @@ out/
 
 # Logs
 *.log
+results/
 
 # Generated demo fixtures and local tooling
 /backend/media/

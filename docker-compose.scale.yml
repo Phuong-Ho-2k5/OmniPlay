@@ -1,0 +1,30 @@
+services:
+  backend-2:
+    image: omniplay-backend:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend-1:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-omniplay}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-omniplay}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:?Set JWT_SECRET_BASE64 in .env.docker}
+      MEDIA_ROOT: /app/media
+      DB_POOL_MAX_SIZE: ${DB_POOL_MAX_SIZE:-15}
+      DB_POOL_MIN_IDLE: ${DB_POOL_MIN_IDLE:-4}
+    volumes:
+      - ./backend/media:/app/media:ro
+
+  nginx:
+    depends_on:
+      backend-1:
+        condition: service_healthy
+      backend-2:
+        condition: service_healthy
+    volumes:
+      - ./deploy/nginx/nginx-ha.conf:/etc/nginx/conf.d/default.conf:ro

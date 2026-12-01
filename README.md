@@ -61,6 +61,25 @@ flutter run --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://10.0.2.2
 
 `10.0.2.2` trỏ từ Android Emulator về máy host. Với điện thoại qua USB, dùng `adb reverse` theo [hướng dẫn Flutter](mobile-frontend/README.md). Khi truy cập qua mạng, dùng HTTPS.
 
+## Chạy bằng Docker Compose & Nginx
+
+Tạo file `.env.docker` từ [.env.docker.example](.env.docker.example), đặt mật khẩu PostgreSQL và `JWT_SECRET_BASE64` (tối thiểu 32 byte ngẫu nhiên mã hóa Base64), sau đó chạy từ thư mục gốc `omniplay/`:
+
+- **Cấu hình 1 Backend qua Nginx (`http://localhost:8080`):**
+```powershell
+docker compose --env-file .env.docker up -d --build
+```
+
+- **Cấu hình 2 Backend Round Robin qua Nginx (`http://localhost:8080`):**
+```powershell
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.scale.yml up -d --build
+```
+
+- **Dừng toàn bộ container (giữ lại volume PostgreSQL):**
+```powershell
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.scale.yml down
+```
+
 ## Dữ liệu demo
 
 Profile `demo` bổ sung ba tài khoản, ba video, ba bài nhạc, hai podcast, hai bài viết và dữ liệu Đã lưu/playlist. Seed thể loại, mẫu Quest và Badge đi cùng migration thông thường.
