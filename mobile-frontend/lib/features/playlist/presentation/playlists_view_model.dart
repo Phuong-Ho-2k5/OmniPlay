@@ -22,6 +22,7 @@ class PlaylistsViewModel extends ChangeNotifier {
   String? _message;
   String? _moreMessage;
   String? _actionError;
+  final Set<String> _deletingIds = {};
 
   PlaylistsState get state => PlaylistsState(
     items: _items,
@@ -31,6 +32,7 @@ class PlaylistsViewModel extends ChangeNotifier {
     size: _pageSize,
     totalElements: _total,
     cleanupSuggestionCount: _cleanupSuggestionCount,
+    deletingIds: _deletingIds,
     message: _message,
     moreMessage: _moreMessage,
     actionError: _actionError,
@@ -138,7 +140,8 @@ class PlaylistsViewModel extends ChangeNotifier {
   }
 
   Future<bool> deletePlaylist(String id) async {
-    if (_disposed) return false;
+    if (_disposed || _deletingIds.contains(id)) return false;
+    _deletingIds.add(id);
     _actionError = null;
     _emit();
     try {
@@ -147,14 +150,15 @@ class PlaylistsViewModel extends ChangeNotifier {
       final before = _items.length;
       _items = _items.where((e) => e.id != id).toList();
       if (_items.length < before && _total > 0) _total--;
-      _emit();
       return true;
     } catch (error) {
       if (!_disposed) {
         _actionError = catalogErrorMessage(error);
-        _emit();
       }
       return false;
+    } finally {
+      _deletingIds.remove(id);
+      _emit();
     }
   }
 

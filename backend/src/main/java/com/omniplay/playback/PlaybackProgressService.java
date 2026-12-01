@@ -75,15 +75,14 @@ public class PlaybackProgressService {
         }
 
         Instant startedAt = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        try {
-            repository.insertAttempt(attemptId, userId, mediaId, playlistItemId, startedAt);
+        int inserted = repository.insertAttempt(attemptId, userId, mediaId, playlistItemId, startedAt);
+        if (inserted == 1) {
             return new AttemptResult(
                     new PlaybackAttemptResponse(attemptId, mediaId, playlistItemId, startedAt), true);
-        } catch (DataIntegrityViolationException concurrent) {
-            var raced = repository.findAttempt(attemptId)
-                    .orElseThrow(() -> concurrent);
-            return verifyExistingAttempt(raced, userId, mediaId, playlistItemId);
         }
+        var raced = repository.findAttempt(attemptId)
+                .orElseThrow(() -> new ApiException(ErrorCode.REQUEST_CONFLICT));
+        return verifyExistingAttempt(raced, userId, mediaId, playlistItemId);
     }
 
     private AttemptResult verifyExistingAttempt(PlaybackProgressRepository.AttemptRecord existing,

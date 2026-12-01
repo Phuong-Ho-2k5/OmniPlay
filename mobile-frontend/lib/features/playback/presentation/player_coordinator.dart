@@ -849,49 +849,49 @@ class PlayerCoordinator extends ChangeNotifier {
     PlaybackReport? report;
     int? maxSeq;
     final tracker = _tracker;
-    if (includeReport &&
-        snap.mediaId != null &&
-        tracker != null &&
-        (_attemptRegistered || tracker.pendingSegments.isNotEmpty)) {
-      if (await _ensureAttemptRegistered()) {
-        final clampedResume = snap.positionSeconds.clamp(
-          0.0,
-          tracker.durationSeconds.toDouble(),
-        );
-        final batches = tracker.pendingBatches();
-        if (batches.length > 1) {
-          for (var i = 0; i < batches.length - 1; i++) {
-            final batch = batches[i];
-            final res = await playbackRepository.reportProgress(
-              mediaId: snap.mediaId!,
-              report: PlaybackReport(
-                attemptId: tracker.attemptId,
-                resumePositionSeconds: clampedResume,
-                questSetId: batch.questSetId,
-                segments: batch.segments,
-              ),
-            );
-            if (batch.segments.isNotEmpty) {
-              tracker.acknowledgeUpTo(batch.segments.last.eventSeq);
-            }
-            if (res.questUpdates.isNotEmpty) {
-              onQuestUpdates?.call(res.questUpdates);
+    try {
+      if (includeReport &&
+          snap.mediaId != null &&
+          tracker != null &&
+          (_attemptRegistered || tracker.pendingSegments.isNotEmpty)) {
+        if (await _ensureAttemptRegistered()) {
+          final clampedResume = snap.positionSeconds.clamp(
+            0.0,
+            tracker.durationSeconds.toDouble(),
+          );
+          final batches = tracker.pendingBatches();
+          if (batches.length > 1) {
+            for (var i = 0; i < batches.length - 1; i++) {
+              final batch = batches[i];
+              final res = await playbackRepository.reportProgress(
+                mediaId: snap.mediaId!,
+                report: PlaybackReport(
+                  attemptId: tracker.attemptId,
+                  resumePositionSeconds: clampedResume,
+                  questSetId: batch.questSetId,
+                  segments: batch.segments,
+                ),
+              );
+              if (batch.segments.isNotEmpty) {
+                tracker.acknowledgeUpTo(batch.segments.last.eventSeq);
+              }
+              if (res.questUpdates.isNotEmpty) {
+                onQuestUpdates?.call(res.questUpdates);
+              }
             }
           }
+          final tailBatch = batches.isEmpty ? null : batches.last;
+          final segments = tailBatch?.segments ?? const <PlaybackSegment>[];
+          if (segments.isNotEmpty) maxSeq = segments.last.eventSeq;
+          report = PlaybackReport(
+            attemptId: tracker.attemptId,
+            resumePositionSeconds: clampedResume,
+            questSetId: tailBatch?.questSetId ?? activeQuestSetId?.call(_now()),
+            segments: segments,
+          );
         }
-        final tailBatch = batches.isEmpty ? null : batches.last;
-        final segments = tailBatch?.segments ?? const <PlaybackSegment>[];
-        if (segments.isNotEmpty) maxSeq = segments.last.eventSeq;
-        report = PlaybackReport(
-          attemptId: tracker.attemptId,
-          resumePositionSeconds: clampedResume,
-          questSetId: tailBatch?.questSetId ?? activeQuestSetId?.call(_now()),
-          segments: segments,
-        );
       }
-    }
 
-    try {
       await sessionRepository.saveSession(
         type,
         SaveListeningSessionPayload(
@@ -994,22 +994,43 @@ class PlayerCoordinator extends ChangeNotifier {
     _reportTimer = null;
   }
 
-  Future<bool> _ensureAttemptRegistered() async {
+  Future<bool>? _attemptRegInFlight;
+  String? _attemptRegId;
+
+  Future<bool> _ensureAttemptRegistered() {
     final tracker = _tracker;
     final mediaId = activeMediaId;
-    if (tracker == null || mediaId == null) return false;
-    if (_attemptRegistered) return true;
-    try {
-      await playbackRepository.createAttempt(
-        attemptId: tracker.attemptId,
-        mediaId: mediaId,
-        playlistItemId: activePlaylistItemId,
-      );
-      _attemptRegistered = true;
-      return true;
-    } catch (_) {
-      return false;
+    if (tracker == null || mediaId == null) return Future.value(false);
+    if (_attemptRegistered) return Future.value(true);
+    final attemptId = tracker.attemptId;
+    if (_attemptRegInFlight != null && _attemptRegId == attemptId) {
+      return _attemptRegInFlight!;
     }
+    _attemptRegId = attemptId;
+    late final Future<bool> flight;
+    flight =
+        (() async {
+          try {
+            await playbackRepository.createAttempt(
+              attemptId: attemptId,
+              mediaId: mediaId,
+              playlistItemId: activePlaylistItemId,
+            );
+            if (_tracker?.attemptId == attemptId) {
+              _attemptRegistered = true;
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        })().whenComplete(() {
+          if (identical(_attemptRegInFlight, flight)) {
+            _attemptRegInFlight = null;
+            _attemptRegId = null;
+          }
+        });
+    _attemptRegInFlight = flight;
+    return flight;
   }
 
   Future<void> _flushProgress(double resumeSeconds) {

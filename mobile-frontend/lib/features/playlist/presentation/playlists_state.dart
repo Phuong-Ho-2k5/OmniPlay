@@ -9,10 +9,12 @@ class PlaylistsState {
     required this.size,
     required this.totalElements,
     this.cleanupSuggestionCount = 0,
+    Set<String> deletingIds = const {},
     this.message,
     this.moreMessage,
     this.actionError,
-  }) : items = List.unmodifiable(items);
+  }) : items = List.unmodifiable(items),
+       deletingIds = Set.unmodifiable(deletingIds);
 
   final List<PlaylistSummary> items;
   final bool loading;
@@ -21,6 +23,7 @@ class PlaylistsState {
   final int size;
   final int totalElements;
   final int cleanupSuggestionCount;
+  final Set<String> deletingIds;
   final String? message;
   final String? moreMessage;
   final String? actionError;

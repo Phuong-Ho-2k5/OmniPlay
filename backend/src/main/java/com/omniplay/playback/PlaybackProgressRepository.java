@@ -65,10 +65,11 @@ public class PlaybackProgressRepository {
                 (rs, rowNum) -> 1).isEmpty();
     }
 
-    public void insertAttempt(UUID attemptId, UUID userId, UUID mediaId, UUID playlistItemId, Instant startedAt) {
+    public int insertAttempt(UUID attemptId, UUID userId, UUID mediaId, UUID playlistItemId, Instant startedAt) {
         String sql = """
                 INSERT INTO playback_attempts (attempt_id, user_id, media_id, playlist_item_id, initial_playlist_item_id, started_at)
                 VALUES (:attemptId, :userId, :mediaId, :playlistItemId, :initialPlaylistItemId, :startedAt)
+                ON CONFLICT (attempt_id) DO NOTHING
                 """;
         var params = new MapSqlParameterSource()
                 .addValue("attemptId", attemptId)
@@ -77,7 +78,7 @@ public class PlaybackProgressRepository {
                 .addValue("playlistItemId", playlistItemId)
                 .addValue("initialPlaylistItemId", playlistItemId)
                 .addValue("startedAt", Timestamp.from(startedAt));
-        jdbc.update(sql, params);
+        return jdbc.update(sql, params);
     }
 
     public boolean questSetBelongsToUser(UUID userId, UUID questSetId) {

@@ -53,13 +53,13 @@ public class PlaylistService {
         }
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        try {
-            repository.insert(playlistId, userId, trimmedName, now);
+        int inserted = repository.insert(playlistId, userId, trimmedName, now);
+        if (inserted == 1) {
             return new CreateResult(new PlaylistSummaryResponse(playlistId, trimmedName, 0, now, now), true);
-        } catch (DataIntegrityViolationException concurrent) {
-            var raced = repository.findById(playlistId).orElseThrow(() -> concurrent);
-            return verifyExistingCreate(raced, userId, trimmedName);
         }
+        var raced = repository.findById(playlistId)
+                .orElseThrow(() -> new ApiException(ErrorCode.REQUEST_CONFLICT));
+        return verifyExistingCreate(raced, userId, trimmedName);
     }
 
     private CreateResult verifyExistingCreate(PlaylistRepository.PlaylistRow row, UUID userId, String trimmedName) {

@@ -589,20 +589,41 @@ class MediaPlayerViewModel extends ChangeNotifier {
     _reportTimer = null;
   }
 
-  Future<bool> _ensureAttemptRegistered() async {
+  Future<bool>? _attemptRegInFlight;
+  String? _attemptRegId;
+
+  Future<bool> _ensureAttemptRegistered() {
     final tracker = _tracker;
-    if (tracker == null) return false;
-    if (_attemptRegistered) return true;
-    try {
-      await repository.createAttempt(
-        attemptId: tracker.attemptId,
-        mediaId: mediaId,
-      );
-      _attemptRegistered = true;
-      return true;
-    } catch (_) {
-      return false;
+    if (tracker == null) return Future.value(false);
+    if (_attemptRegistered) return Future.value(true);
+    final attemptId = tracker.attemptId;
+    if (_attemptRegInFlight != null && _attemptRegId == attemptId) {
+      return _attemptRegInFlight!;
     }
+    _attemptRegId = attemptId;
+    late final Future<bool> flight;
+    flight =
+        (() async {
+          try {
+            await repository.createAttempt(
+              attemptId: attemptId,
+              mediaId: mediaId,
+            );
+            if (_tracker?.attemptId == attemptId) {
+              _attemptRegistered = true;
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        })().whenComplete(() {
+          if (identical(_attemptRegInFlight, flight)) {
+            _attemptRegInFlight = null;
+            _attemptRegId = null;
+          }
+        });
+    _attemptRegInFlight = flight;
+    return flight;
   }
 
   Future<void> _flushProgress(double resumeSeconds) {

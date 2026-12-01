@@ -237,26 +237,39 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                               color: OmniColors.textSecondary,
                             ),
                           ),
-                          onTap: () => widget.onOpenPlaylist(playlist.id),
-                          trailing: PopupMenuButton<_PlaylistMenuAction>(
-                            onSelected: (action) {
-                              if (action == _PlaylistMenuAction.rename) {
-                                unawaited(_showRenameDialog(playlist));
-                              } else {
-                                unawaited(_confirmDelete(playlist));
-                              }
-                            },
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(
-                                value: _PlaylistMenuAction.rename,
-                                child: Text('Đổi tên'),
-                              ),
-                              PopupMenuItem(
-                                value: _PlaylistMenuAction.delete,
-                                child: Text('Xóa'),
-                              ),
-                            ],
-                          ),
+                          onTap: state.deletingIds.contains(playlist.id)
+                              ? null
+                              : () => widget.onOpenPlaylist(playlist.id),
+                          trailing: state.deletingIds.contains(playlist.id)
+                              ? const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : PopupMenuButton<_PlaylistMenuAction>(
+                                  onSelected: (action) {
+                                    if (action == _PlaylistMenuAction.rename) {
+                                      unawaited(_showRenameDialog(playlist));
+                                    } else {
+                                      unawaited(_confirmDelete(playlist));
+                                    }
+                                  },
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem(
+                                      value: _PlaylistMenuAction.rename,
+                                      child: Text('Đổi tên'),
+                                    ),
+                                    PopupMenuItem(
+                                      value: _PlaylistMenuAction.delete,
+                                      child: Text('Xóa'),
+                                    ),
+                                  ],
+                                ),
                         ),
                       ),
                     );

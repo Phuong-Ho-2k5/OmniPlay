@@ -50,10 +50,10 @@ public class CleanupSuggestionRepository {
     public Optional<LockedCleanupItem> lockItemWithOwner(UUID playlistItemId) {
         String sql = """
                 SELECT pi.playlist_item_id, pi.playlist_id, p.user_id, pi.skip_count, pi.suggestion_dismissed
-                FROM playlist_items pi
-                JOIN playlists p ON p.playlist_id = pi.playlist_id
+                FROM playlists p
+                JOIN playlist_items pi ON pi.playlist_id = p.playlist_id
                 WHERE pi.playlist_item_id = :playlistItemId
-                FOR UPDATE OF pi
+                FOR UPDATE OF p, pi
                 """;
         return jdbc.query(sql, Map.of("playlistItemId", playlistItemId), (rs, rowNum) -> new LockedCleanupItem(
                 rs.getObject("playlist_item_id", UUID.class),

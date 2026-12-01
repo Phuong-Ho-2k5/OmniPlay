@@ -66,16 +66,17 @@ public class PlaylistRepository {
                 rs.getTimestamp("updated_at").toInstant())).stream().findFirst();
     }
 
-    public void insert(UUID playlistId, UUID userId, String trimmedName, Instant now) {
+    public int insert(UUID playlistId, UUID userId, String trimmedName, Instant now) {
         var params = new MapSqlParameterSource()
                 .addValue("id", playlistId)
                 .addValue("userId", userId)
                 .addValue("name", trimmedName)
                 .addValue("creationName", trimmedName)
                 .addValue("now", Timestamp.from(now));
-        jdbc.update("""
+        return jdbc.update("""
                 INSERT INTO playlists (playlist_id, user_id, name, creation_name, created_at, updated_at)
                 VALUES (:id, :userId, :name, :creationName, :now, :now)
+                ON CONFLICT (playlist_id) DO NOTHING
                 """, params);
     }
 
