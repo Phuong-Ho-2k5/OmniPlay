@@ -2,6 +2,16 @@ spring:
   application:
     name: omniplay-backend
 
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+  datasource:
+    hikari:
+      pool-name: OmniPlayHikariPool
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:15}
+      minimum-idle: ${DB_POOL_MIN_IDLE:4}
+      connection-timeout: 10000
+
   jpa:
     hibernate:
       ddl-auto: validate
@@ -13,6 +23,8 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+  shutdown: graceful
 
 omniplay:
   media:
