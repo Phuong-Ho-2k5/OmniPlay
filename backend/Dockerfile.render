@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+# Self-contained demo image. Build context: backend/.
+
+FROM python:3.12-alpine AS demo-media
+RUN apk add --no-cache ffmpeg
+WORKDIR /fixtures
+COPY scripts/prepare_demo_media.py scripts/prepare_demo_media.py
+COPY demo/media-manifest.json demo/media-manifest.json
+RUN python scripts/prepare_demo_media.py --media-root /demo-media
+
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /workspace
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
+COPY src/main/ src/main/
+RUN ./mvnw -B -Dmaven.test.skip=true package
+
+FROM eclipse-temurin:21-jre-alpine AS runtime
+WORKDIR /app
+RUN addgroup -S omniplay && adduser -S omniplay -G omniplay
+COPY --from=build --chown=omniplay:omniplay /workspace/target/omniplay-backend-*.jar /app/app.jar
+COPY --from=demo-media --chown=omniplay:omniplay /demo-media/ /app/media/
+
+# Leave memory outside the heap for Spring, threads, native buffers and the JVM.
+ENV SERVER_PORT=10000 \
+    MEDIA_ROOT=/app/media \
+    JAVA_TOOL_OPTIONS="-Xms64m -Xmx256m -Xss512k -XX:+UseSerialGC -Duser.timezone=UTC"
+
+USER omniplay
+EXPOSE 10000
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

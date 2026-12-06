@@ -80,6 +80,10 @@ docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.sc
 docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.scale.yml down
 ```
 
+## Demo online miễn phí (Render + Neon)
+
+Xem [hướng dẫn Render + Neon](docs/deployment/render-neon.md) để chạy demo khi máy cá nhân đã tắt. Blueprint [render.yaml](render.yaml) dùng một Render Free Web Service, PostgreSQL trên Neon Free và [Dockerfile.render](backend/Dockerfile.render) tự đóng gói media mẫu. Hướng dẫn bao gồm cấu hình bí mật, kiểm tra server và build APK với URL HTTPS thực tế.
+
 ## Dữ liệu demo
 
 Profile `demo` bổ sung ba tài khoản, ba video, ba bài nhạc, hai podcast, hai bài viết và dữ liệu Đã lưu/playlist. Seed thể loại, mẫu Quest và Badge đi cùng migration thông thường.
