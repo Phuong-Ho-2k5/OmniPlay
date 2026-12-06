@@ -185,15 +185,20 @@ class PlayerCoordinator extends ChangeNotifier {
 
   Future<void> restoreSessions() async {
     if (_disposed) return;
+    final seq = _sequence;
     try {
       final results = await Future.wait([
         sessionRepository.getSession(ListeningSessionType.music),
         sessionRepository.getSession(ListeningSessionType.podcast),
       ]);
-      if (_disposed) return;
-      _music = await _hydrateSnapshot(results[0]);
-      _podcast = await _hydrateSnapshot(results[1]);
-      if (_disposed) return;
+      if (_disposed || seq != _sequence) return;
+      final music = await _hydrateSnapshot(results[0]);
+      if (_disposed || seq != _sequence) return;
+      final podcast = await _hydrateSnapshot(results[1]);
+      // Startup responses must not replace a track the user has since selected.
+      if (_disposed || seq != _sequence) return;
+      _music = music;
+      _podcast = podcast;
       if (_activeType == null) {
         if (_music.hasMedia) {
           _activeType = ListeningSessionType.music;
@@ -601,7 +606,8 @@ class PlayerCoordinator extends ChangeNotifier {
     final request = playbackRepository.buildStreamRequest(metadata.streamPath);
     _activeAuth = request;
     try {
-      final player = AudioPlayer();
+      // Send auth headers natively: the default HTTP proxy is blocked in release.
+      final player = AudioPlayer(useProxyForRequestHeaders: false);
       _audioPlayer = player;
       final loaded = await player.setAudioSource(
         AudioSource.uri(request.uri, headers: request.headers),

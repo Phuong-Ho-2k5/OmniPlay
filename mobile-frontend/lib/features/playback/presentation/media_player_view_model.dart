@@ -181,7 +181,8 @@ class MediaPlayerViewModel extends ChangeNotifier {
           await controller.play();
         }
       } else {
-        final player = AudioPlayer();
+        // Send auth headers natively: the default HTTP proxy is blocked in release.
+        final player = AudioPlayer(useProxyForRequestHeaders: false);
         _audioPlayer = player;
         final loadedDuration = await player.setAudioSource(
           AudioSource.uri(request.uri, headers: request.headers),
